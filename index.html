@@ -1165,6 +1165,44 @@
   @media (max-width:420px){ .pwa-banner{ font-size:.8rem; } }
 </style>
 
+<style>
+  /* Courtside training entry and shared quiz scoreboard */
+  #appHeadFull{display:block;border:0;padding:0;margin-bottom:10px}
+  .courtside-photo{position:relative;display:flex;flex-direction:column;justify-content:space-between;
+    min-height:clamp(176px,29vw,256px);padding:clamp(16px,3vw,26px);border-radius:14px 14px 0 0;color:white;
+    background:#231d16}
+  .courtside-photo::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;
+    background:linear-gradient(90deg,rgba(12,16,17,.8),rgba(12,16,17,.28) 60%,transparent),url('courtside.webp') center/cover}
+  .courtside-photo>*{position:relative}
+  .courtside-photo .brand-logo{width:40px;height:40px}
+  .courtside-photo .eyebrow{color:#ffb075;font-size:.65rem}
+  .courtside-photo .brand-text h1{font-size:1.45rem}
+  .courtside-photo .tagline{color:white;font:700 clamp(1.65rem,5vw,2.6rem)/1.06 'Oswald',sans-serif;text-align:left;letter-spacing:-.025em}
+  #homeContinuePrimaryBtn{margin:0;width:100%;border-radius:0 0 12px 12px;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+  #homeContinuePrimaryBtn::after{content:"→";font:1.4rem/1 sans-serif}
+  #appHeadFull:not([hidden]) ~ .stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  #appHeadFull:not([hidden]) ~ .stat-row .stat-tile{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:flex-start;gap:4px;padding:10px 8px;border:0;border-radius:0;box-shadow:none}
+  #appHeadFull:not([hidden]) ~ .stat-row .stat-tile+.stat-tile{border-left:1px solid var(--line)}
+  #appHeadFull:not([hidden]) ~ .stat-row .label{white-space:normal;font-size:.64rem}
+  #appHeadFull:not([hidden]) ~ .stat-row .value{font-size:1.45rem;line-height:1.1}
+  #homeSummary{margin:0 0 18px}
+  #homeView .continue-secondary-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+  #homeView .continue-secondary-row button{margin:0}
+  .cdb-root:has(#diagramPresetsView:not([hidden])){background:transparent;padding:0}
+  .cdb-root .dseg{width:100%;margin:0 0 12px}
+  .cdb-root .dseg button{flex:1;min-height:44px}
+  .cdb-root .preset-card{padding:10px;min-width:0}
+  .cdb-root .preset-court-label{background:transparent;color:var(--ink);text-align:left;padding:2px 2px 6px;margin:0}
+  .cdb-root .preset-card svg{--line:#61472d;--ink:#33251e;--zone-trail:#c55917;--zone-center:#007c6d;--zone-lead:#25679d;
+    height:min(46svh,410px);width:100%;background:repeating-linear-gradient(0deg,#ecd2a7 0 13px,#d9b88c 13px 14px,#eed6b0 14px 29px,#dec199 29px 30px)}
+  .zone-muted{opacity:.12}
+  .coverage-roles{display:flex;gap:6px}
+  .coverage-roles button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;font-weight:650}
+  .coverage-roles button::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#d47131}
+  .coverage-roles [data-role="center"]::before{background:#279986}
+  .coverage-roles [data-role="lead"]::before{background:#468bc1}
+  .coverage-roles button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-2px}
+</style>
 </head>
 <body>
 <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
@@ -1298,14 +1336,17 @@
   <!-- Full brand block: Home only (see showPage()). Every other section
        shows the compact header just below instead. -->
   <div class="app-head" id="appHeadFull">
-    <div class="brand">
-      <img class="brand-logo" src="logo-header.png" alt="WhistleLogic logo" width="256" height="256">
-      <div class="brand-text">
-        <div class="eyebrow">Basketball referee training</div>
-        <h1><span class="brand-name">WhistleLogic</span></h1>
+    <div class="courtside-photo">
+      <div class="brand">
+        <img class="brand-logo" src="logo-header.png" alt="" width="52" height="52">
+        <div class="brand-text">
+          <div class="eyebrow">Basketball referee training</div>
+          <h1><span class="brand-name">WhistleLogic</span></h1>
+        </div>
       </div>
+      <div class="tagline">Know the rules.<br>Read the game.</div>
     </div>
-    <div class="tagline">Know the rules. Read the game.</div>
+    <button class="btn-primary continue-primary" id="homeContinuePrimaryBtn" type="button">Start training</button>
   </div>
 
   <!-- Compact one-line header: Learn / Scenarios / Court / Search. -->
@@ -1334,19 +1375,9 @@
 
   <!-- HOME PAGE -->
   <div id="pageHome">
-    <div class="whats-new-note" id="whatsNewBanner" hidden>
-      <svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.8 3.7 4 .6-3 2.8.7 4-3.5-1.9-3.5 1.9.7-4-3-2.8 4-.6L8 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
-      <span class="whats-new-text" id="whatsNewText"></span>
-      <button type="button" class="whats-new-dismiss" id="whatsNewDismissBtn" aria-label="Dismiss">&times;</button>
-    </div>
     <section class="panel" id="homeView">
-      <h2>Ready to make the call?</h2>
-      <p class="hint" style="margin:8px 0 18px;">Pick up where you left off, or sharpen your skills with something new.</p>
-      <div id="homeSummary" style="margin-bottom:18px;"></div>
-
+      <h2>Practice</h2>
       <div class="continue-training">
-        <div class="field-label">Continue training</div>
-        <button class="btn-primary continue-primary" style="margin-top:0;" id="homeContinuePrimaryBtn" type="button">Take your first test</button>
         <div class="continue-secondary-row">
           <button class="btn-secondary" id="homeQuick10Btn" type="button">Quick 10</button>
           <button class="btn-secondary" id="homeMissedQuickBtn" type="button">Missed questions</button>
@@ -1354,6 +1385,7 @@
         </div>
       </div>
 
+      <div id="homeSummary" aria-label="Practice summary"></div>
       <div class="field-label">More</div>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button class="btn-secondary" style="width:100%;" id="homeFirstYearBtn">First-year crash course</button>
@@ -1362,6 +1394,11 @@
         <button class="btn-secondary" style="width:100%;" id="homeSupportBtn">Support <span class="brand-name">WhistleLogic</span></button>
       </div>
     </section>
+    <div class="whats-new-note" id="whatsNewBanner" hidden>
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.8 3.7 4 .6-3 2.8.7 4-3.5-1.9-3.5 1.9.7-4-3-2.8 4-.6L8 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <span class="whats-new-text" id="whatsNewText"></span>
+      <button type="button" class="whats-new-dismiss" id="whatsNewDismissBtn" aria-label="Dismiss">&times;</button>
+    </div>
     <section class="panel" id="homeWhyMattersView">
       <h2>Why Officiating Matters</h2>
       <p style="margin:0; line-height:1.5;">Officiating is more than knowing the rules. It requires preparation, sound judgment, consistency, and integrity. Every call contributes to a game that is fair, safe, and played within the spirit of the rules.</p>
@@ -1666,10 +1703,6 @@
   <!-- DIAGRAMS PAGE (Court Diagram Builder tool) -->
   <div id="pageDiagrams" hidden>
 <div class="layout cdb-root">
-  <h1>Court Diagram Builder</h1>
-  <p class="sub">Place officials, players and the ball, draw pass/drive arrows, add text — then drag anything to reposition. This is your own editable canvas, not tied to any manual page.</p>
-  <p class="hint" style="margin:-8px 0 16px;">Official labels: <strong>T</strong> = Trail, <strong>L</strong> = Lead, <strong>C</strong> = Center.</p>
-
   <div class="dseg" id="diagramSubNav">
     <button data-dsub="presets" aria-pressed="true">Presets</button>
     <button data-dsub="quiz" aria-pressed="false">Quiz</button>
@@ -1677,6 +1710,8 @@
   </div>
 
   <div id="diagramBuildView" hidden>
+  <h2>Court diagram builder</h2>
+  <p class="hint">Place officials, players and the ball. Draw passes or drives, then drag to reposition. T = Trail, L = Lead, C = Center.</p>
   <div class="toolbar" id="toolbar">
     <div class="grp">
       <button data-mode="select" class="active">Move</button>
@@ -1817,13 +1852,11 @@
   </div>
 
   <div id="diagramPresetsView">
-    <p class="sub">Reference diagrams showing standard starting positions and primary coverage areas for 3-Man and 2-Man mechanics.</p>
-
-    <h2 class="preset-heading">3-Man Mechanics Coverage Area</h2>
+    <h2 class="preset-heading">Three-official crew</h2>
     <div class="preset-grid">
       <div class="preset-card">
         <div class="preset-court-wrap">
-          <span class="preset-court-label">3-Man Coverage</span>
+          <span class="preset-court-label">Primary coverage</span>
           <svg class="preset-court court-shift" viewBox="0 0 340 410" data-preset-court="3man-right" role="img" aria-label="3-Man Coverage diagram"></svg>
         </div>
         <p class="preset-caption">In the frontcourt, each official's primary coverage area stays the same whether they're on-ball or off-ball.</p>
@@ -1837,10 +1870,10 @@
 
       <div class="preset-card">
         <div class="preset-court-wrap">
-          <span class="preset-court-label">3-Man 3-Point Coverage</span>
+          <span class="preset-court-label">Three-point coverage</span>
           <svg class="preset-court court-shift" viewBox="0 0 340 410" data-preset-court="3pt" role="img" aria-label="3-Man 3-Point Coverage diagram"></svg>
         </div>
-        <p class="preset-caption">The same coverage areas as the diagram at left, with the three-point line&rsquo;s own split highlighted along the arc.</p>
+        <p class="preset-caption">The same coverage areas as the primary coverage diagram, with the three-point line&rsquo;s own split highlighted along the arc.</p>
         <ul class="preset-caption-list">
           <li><strong>Trail:</strong> about 60% of the three-point line &mdash; from the lane line nearest Center, extended, across to their own baseline corner.</li>
           <li><strong>Center:</strong> the rest of the three-point line, from that same lane line extended over to their own baseline corner.</li>
@@ -1850,11 +1883,11 @@
       </div>
     </div>
 
-    <h2 class="preset-heading">2-Man Mechanics Coverage Area</h2>
+    <h2 class="preset-heading">Two-official crew</h2>
     <div class="preset-grid">
       <div class="preset-card">
         <div class="preset-court-wrap">
-          <span class="preset-court-label">2-Man Coverage</span>
+          <span class="preset-court-label">Primary coverage</span>
           <svg class="preset-court court-shift" viewBox="0 0 340 410" data-preset-court="2man-right" role="img" aria-label="2-Man Coverage diagram"></svg>
         </div>
         <p class="preset-caption">In 2-Man mechanics, primary coverage areas shift depending on which official is on the ball, with both officials working to keep players &ldquo;boxed in.&rdquo;</p>
@@ -2019,7 +2052,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "174";
+  var APP_VERSION = "175";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -3883,19 +3916,18 @@ window.whistleIqSaveFile = function(filename, data){
   /* ---------- home page ---------- */
   function renderHome(){
     var html = "";
-    html += '<p style="margin:0 0 14px; line-height:1.5;">Train with content built from the NFHS Rules Book, Case Book, and Officials Manual, with source citations for every answer.</p>';
     var week = last7DaysSummary();
     if(week.attempts){
       var weekAcc = Math.round(100*week.correct/week.attempts);
       html += '<p class="hint" style="margin:0 0 14px;">This week: <strong class="num">'+week.sessions+'</strong> session'+(week.sessions===1?"":"s")+', <strong class="num">'+week.attempts+'</strong> question'+(week.attempts===1?"":"s")+', <strong class="num">'+weekAcc+'%</strong> accuracy'+(week.activeDays>1?' across '+week.activeDays+' days':'')+'.</p>';
     } else {
-      html += '<p class="hint" style="margin:0 0 14px;">No practice yet this week. Start a session and put your knowledge to work.</p>';
+      html += '<p class="hint" style="margin:0 0 14px;">No practice yet this week.</p>';
     }
     var totalMissed = state.missed.length + state.manualMissed.length;
     if(totalMissed){
       html += '<a href="#" class="hint missed-bank-link" id="homeMissedBankLink">You have <strong class="num">'+totalMissed+'</strong> question'+(totalMissed===1?"":"s")+' in your missed-questions bank &mdash; tap to practice them.</a>';
     } else if(state.stats.attempts){
-      html += '<p class="hint" style="margin:0;">Missed-questions bank is clear. Nice work.</p>';
+      html += '<p class="hint" style="margin:0;">No missed questions to review.</p>';
     }
     document.getElementById("homeSummary").innerHTML = html;
     var badgesBtn = document.getElementById("homeBadgesBtn");
@@ -3917,14 +3949,15 @@ window.whistleIqSaveFile = function(filename, data){
     if(missedBtn) missedBtn.disabled = !totalMissed;
     var sessionActive = (quiz && !quizView.hidden) || (manualQuiz && !manualQuizViewEl.hidden);
     var brandNew = !state.stats.attempts && !(state.manualStats && state.manualStats.attempts);
+    document.getElementById("homeQuick10Btn").hidden = !sessionActive;
     if(sessionActive){
       primaryBtn.textContent = "Continue session";
       primaryBtn.setAttribute("data-mode", "continue");
     } else if(brandNew){
-      primaryBtn.textContent = "Take your first test";
+      primaryBtn.textContent = "Start training";
       primaryBtn.setAttribute("data-mode", "quick");
     } else {
-      primaryBtn.textContent = "Quick 10";
+      primaryBtn.textContent = "Continue training";
       primaryBtn.setAttribute("data-mode", "quick");
     }
   }
@@ -7182,20 +7215,25 @@ window.whistleIqSaveFile = function(filename, data){
     svg.appendChild(makeSvgEl('line', {x1:290, y1:145, x2:270, y2:145, stroke:'var(--line)', 'stroke-width':1.2, 'stroke-dasharray':'3 2'}));
   }
   function drawPresetCoverage(svg, mechanics, side){
-    var g = (mechanics === '3man') ? geometryFor3Man(side) : geometryFor2Man(side);
-    if(g.trailArea) svg.appendChild(makeSvgEl('path', {d:g.trailArea, fill:'var(--accent-soft)', opacity:'0.5', 'shape-rendering':'crispEdges'}));
-    if(g.leadArea) svg.appendChild(makeSvgEl('path', {d:g.leadArea, fill:'#2E6F9E', opacity:'0.5', 'fill-rule':'evenodd', 'shape-rendering':'crispEdges'}));
-    if(g.centerArea) svg.appendChild(makeSvgEl('path', {d:g.centerArea, fill:'#5A5858', opacity:'0.5', 'shape-rendering':'crispEdges'}));
-    if(g.leadBoundary) svg.appendChild(makeSvgEl('path', {d:g.leadBoundary, fill:'none', stroke:'#2E6F9E', 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:'0.85'}));
-    if(g.trailBoundary) svg.appendChild(makeSvgEl('path', {d:g.trailBoundary, fill:'none', stroke:'var(--accent)', 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:'0.85'}));
-    if(g.centerBoundary) svg.appendChild(makeSvgEl('path', {d:g.centerBoundary, fill:'none', stroke:'#5A5858', 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:'0.85'}));
+    var geometry = mechanics === '3man' ? geometryFor3Man(side) : geometryFor2Man(side);
+    ['trail', 'lead', 'center'].forEach(function(role){
+      var group = makeSvgEl('g', {'data-zone':role});
+      var area = geometry[role + 'Area'];
+      var boundary = geometry[role + 'Boundary'];
+      var color = 'var(--zone-' + role + ')';
+      if(area) group.appendChild(makeSvgEl('path', {d:area, fill:color, opacity:0.32, 'fill-rule':'evenodd'}));
+      if(boundary) group.appendChild(makeSvgEl('path', {d:boundary, fill:'none', stroke:color, 'stroke-width':4}));
+      svg.appendChild(group);
+    });
   }
   function drawPresetOfficials(svg, mechanics, side){
     var positions = (mechanics === '3man' ? OFFICIAL_POSITIONS['3man'] : OFFICIAL_POSITIONS['2man'])[side];
     ['t','l','c'].forEach(function(type){
       var pos = positions[type];
       if(!pos) return;
-      var g = makeSvgEl('g', {});
+      var role = {t:'trail', l:'lead', c:'center'}[type];
+      var g = makeSvgEl('g', {'data-marker':role, cursor:'pointer'});
+      g.appendChild(makeSvgEl('circle', {cx:pos.x, cy:pos.y, r:22, fill:'transparent'}));
       // Fixed black-with-white-outline styling (rather than the theme's
       // --ink, which flips to near-white in dark mode and made the badge
       // nearly blend into the letter) so the T/C/L badges stay legible and
@@ -7209,8 +7247,8 @@ window.whistleIqSaveFile = function(filename, data){
   }
   function renderPresetCourt(svg, mechanics, side){
     svg.innerHTML = '';
-    drawPresetStaticCourt(svg);
     drawPresetCoverage(svg, mechanics, side);
+    drawPresetStaticCourt(svg);
     drawPresetOfficials(svg, mechanics, side);
   }
 
@@ -7228,25 +7266,62 @@ window.whistleIqSaveFile = function(filename, data){
   var THREE_PT_CENTER_ARC = 'M 34 370 L 34 306 A 116 116 0 0 1 110 197.11';
   var THREE_PT_TRAIL_ARC = 'M 110 197.11 A 116 116 0 0 1 266 306 L 266 370';
   function drawThreePointResp(svg){
-    svg.appendChild(makeSvgEl('path', {d:THREE_PT_CENTER_ARC, fill:'none', stroke:'#5A5858', 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:'0.85'}));
-    svg.appendChild(makeSvgEl('path', {d:THREE_PT_TRAIL_ARC, fill:'none', stroke:'var(--accent)', 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:'0.85'}));
+    svg.appendChild(makeSvgEl('path', {d:THREE_PT_CENTER_ARC, fill:'none', 'data-zone':'center', stroke:'var(--zone-center)', 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:'0.85'}));
+    svg.appendChild(makeSvgEl('path', {d:THREE_PT_TRAIL_ARC, fill:'none', 'data-zone':'trail', stroke:'var(--zone-trail)', 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:'0.85'}));
   }
   function renderThreePointCourt(svg){
     svg.innerHTML = '';
-    drawPresetStaticCourt(svg);
     // Same shaded coverage areas + boundary lines as the 3man-right card to
     // its left, so the two diagrams read as a matched pair -- this one just
     // adds the three-point-line-specific highlight on top.
     drawPresetCoverage(svg, '3man', 'right');
+    drawPresetStaticCourt(svg);
     drawThreePointResp(svg);
     drawPresetOfficials(svg, '3man', 'right');
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.preset-court'), function(svg){
     var key = svg.getAttribute('data-preset-court') || '';
-    if(key === '3pt'){ renderThreePointCourt(svg); return; }
-    var parts = key.split('-');
-    if(parts.length === 2) renderPresetCourt(svg, parts[0], parts[1]);
+    if(key === '3pt') renderThreePointCourt(svg);
+    else {
+      var parts = key.split('-');
+      if(parts.length !== 2) return;
+      renderPresetCourt(svg, parts[0], parts[1]);
+    }
+    var card = svg.closest('.preset-card');
+    var notes = card.querySelectorAll('.preset-caption-list li');
+    var controls = document.createElement('div');
+    controls.className = 'coverage-roles';
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Highlight an official and read their responsibility');
+    var active = '';
+    function select(role){
+      active = active === role ? '' : role;
+      svg.querySelectorAll('[data-zone]').forEach(function(zone){
+        zone.classList.toggle('zone-muted', !!active && zone.dataset.zone !== active);
+      });
+      controls.querySelectorAll('button').forEach(function(button){
+        button.setAttribute('aria-pressed', String(active === button.dataset.role));
+      });
+      notes.forEach(function(note){ note.hidden = !!active && active !== note.dataset.role; });
+    }
+    notes.forEach(function(note){
+      var name = note.querySelector('strong').textContent.replace(':','');
+      var role = name.toLowerCase();
+      note.dataset.role = role;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.role = role;
+      button.textContent = name;
+      button.setAttribute('aria-pressed','false');
+      button.addEventListener('click', function(){ select(role); });
+      controls.appendChild(button);
+    });
+    svg.parentElement.after(controls);
+    svg.addEventListener('click', function(event){
+      var marker = event.target.closest('[data-marker]');
+      if(marker) select(marker.dataset.marker);
+    });
   });
 
   function tokenStyle(type){

@@ -1,6 +1,6 @@
 // WhistleLogic -- offline service worker.
 // Bump CACHE_NAME whenever the app is updated so old caches get cleared out.
-var CACHE_NAME = 'whistlelogic-v174';
+var CACHE_NAME = 'whistlelogic-v175';
 var APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,8 @@ var APP_SHELL = [
   './icon-512.png',
   './icon-512-maskable.png',
   './apple-touch-icon.png',
-  './logo-header.png'
+  './logo-header.png',
+  './courtside.webp'
 ];
 
 self.addEventListener('install', function(event){
