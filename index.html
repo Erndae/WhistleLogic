@@ -1203,6 +1203,20 @@
   .coverage-roles [data-role="lead"]::before{background:#468bc1}
   .coverage-roles button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-2px}
 </style>
+<style>
+  #scenariosIntroView{padding:clamp(14px,3vw,24px);border-top:3px solid var(--accent);margin-bottom:10px}
+  .play-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .play-heading h2{margin:0;font-size:clamp(1.35rem,4.6vw,2rem);line-height:1.1}
+  #playDiagram svg{display:block;width:clamp(102px,25vw,150px);height:auto;border-radius:6px}
+  #playQuestion{font-weight:600;line-height:1.45;margin:12px 0}
+  #playOptions{display:grid;gap:6px}
+  #playOptions .opt{margin:0;min-height:44px;padding:8px 10px;gap:8px;font-size:.92rem;line-height:1.35}
+  #playFeedback{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  #playExplanation{line-height:1.5;margin:6px 0 10px}
+  #playCitation{font-size:.85rem}
+  .scenario-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+  .scenario-shortcuts button{min-height:44px;padding:9px}
+</style>
 </head>
 <body>
 <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
@@ -1683,12 +1697,25 @@
   <!-- SCENARIOS PAGE -->
   <div id="pageScenarios" hidden>
     <section class="panel" id="scenariosIntroView">
-      <p class="hint" style="margin:0 0 18px;">Game-situation questions that test judgment across multiple rules at once &mdash; not tied to a single chapter. Read through them below with the ruling and citation shown right away, or jump straight into a scenario-only test.</p>
-      <button class="btn-primary" id="scenariosStartTestBtn" type="button">Start a scenario test</button>
+      <div class="play-heading">
+        <h2 id="playTitle" tabindex="-1">What’s your call?</h2>
+        <div id="playDiagram"></div>
+      </div>
+      <p id="playQuestion"></p>
+      <div id="playOptions" role="group" aria-labelledby="playQuestion"></div>
+      <div id="playFeedback" hidden>
+        <h3 id="playVerdict" tabindex="-1"></h3>
+        <p id="playExplanation"></p>
+        <div id="playCitation"></div>
+        <button class="btn-primary" id="nextPlayBtn" type="button">Next play</button>
+      </div>
     </section>
+    <div class="scenario-shortcuts">
+      <button class="btn-secondary" id="scenariosStartTestBtn" type="button">Start scenario test</button>
+      <button class="btn-secondary" id="browseScenarioBtn" type="button">Browse by rule</button>
+    </div>
     <section class="panel" id="scenariosStudyView">
-      <h2>Browse scenarios</h2>
-      <p class="hint" style="margin-top:-10px; margin-bottom:16px;">Every scenario question, with the correct ruling shown up front &mdash; grouped by rule chapter.</p>
+      <h2 id="scenarioBrowseTitle" tabindex="-1">Browse scenarios</h2>
 
       <button type="button" class="field-label search-filter-toggle" id="scenarioJumpToggle" aria-expanded="false" aria-controls="scenarioJumpChips">
         <span>Jump to a rule</span>
@@ -2052,7 +2079,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "175";
+  var APP_VERSION = "176";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -3856,7 +3883,7 @@ window.whistleIqSaveFile = function(filename, data){
       else { showLearnSub(learnSubView); }
     }
     if(name === "search"){ renderSearchCatChips(); renderSearchResults(); }
-    if(name === "scenarios"){ renderScenarioJumpChips(); renderScenarioStudyList(); }
+    if(name === "scenarios"){ if(!featuredPlay) nextFeaturedPlay(); renderScenarioJumpChips(); renderScenarioStudyList(); }
     if(name === "bank"){ renderBankCatChips(); renderBankList(); }
     updateStatRowVisibility();
     // Deep linking: keep the address bar's hash in sync with the visible
@@ -5953,6 +5980,82 @@ window.whistleIqSaveFile = function(filename, data){
   if(scenariosStartTestBtnEl){
     scenariosStartTestBtnEl.addEventListener("click", goToScenarioTest);
   }
+
+  // Short, single-call plays drawn directly from the same bank as the full test.
+  var featuredIds = [208, 210, 211, 212, 214, 219, 226, 233];
+  var remainingPlays = [];
+  var featuredPlay;
+  var playOptions = document.getElementById("playOptions");
+  var playFeedback = document.getElementById("playFeedback");
+  // Coordinates describe the situation before the call. Reuse the same miniature
+  // court for the three plays where a boundary or a change of coverage matters.
+  var playSketches = {
+    208: {from:[57,34], to:[102,34], labels:["A1","A2"], alt:"A1 passes from the frontcourt across the division line to A2 in the backcourt."},
+    226: {from:[96,5], to:[96,32], labels:["A1",""], alt:"A1 begins outside the sideline and releases the ball into the court."},
+    233: {from:[39,25], to:[39,52], labels:["B1","B2"], alt:"In the frontcourt, B1 guards A1 first and B2 takes over as A1 dribbles laterally."}
+  };
+  function playDiagramHtml(id){
+    var scene = playSketches[id];
+    if(!scene) return "";
+    var start = scene.from, end = scene.to;
+    function marker(point, label){
+      return '<circle cx="'+point[0]+'" cy="'+point[1]+'" r="4" fill="#ff9a48" stroke="#1b221f"/>'
+        + (label ? '<text x="'+(point[0]+7)+'" y="'+(point[1]+3)+'" fill="white" font-family="sans-serif" font-weight="bold" font-size="10">'+label+'</text>' : '');
+    }
+    return '<svg viewBox="0 -4 160 80" role="img" aria-label="'+escapeHtml(scene.alt)+'">'
+      + '<rect x="0" y="-4" width="160" height="80" fill="#263d36"/>'
+      + '<g fill="none" stroke="#93ada1"><rect x="7" y="12" width="146" height="56"/><path d="M80 12v56 M7 27h20v26H7 M153 27h-20v26h20"/><circle cx="80" cy="40" r="8"/></g>'
+      + '<path d="M'+start.join(" ")+' L'+end.join(" ")+'" stroke="#ffb16b" stroke-width="2" stroke-dasharray="4 2"/>'
+      + marker(start,scene.labels[0])+marker(end,scene.labels[1])+'</svg>';
+  }
+  function nextFeaturedPlay(){
+    if(!remainingPlays.length){
+      remainingPlays = shuffle(featuredIds);
+      if(!featuredPlay){
+        // Open with a quick read of the floor on the first visit.
+        var opening = Math.random() < 0.5 ? 208 : 226;
+        remainingPlays.splice(remainingPlays.indexOf(opening), 1);
+        remainingPlays.push(opening);
+      } else if(remainingPlays[remainingPlays.length-1] === featuredPlay.id){
+        remainingPlays.unshift(remainingPlays.pop());
+      }
+    }
+    featuredPlay = QBYID[remainingPlays.pop()];
+    document.getElementById("playQuestion").textContent = featuredPlay.q;
+    document.getElementById("playDiagram").innerHTML = playDiagramHtml(featuredPlay.id);
+    playOptions.innerHTML = shuffle(featuredPlay.opts.map(function(_, i){ return i; })).map(function(idx, pos){
+      return '<button class="opt" type="button" data-answer="'+idx+'"><span class="badge" aria-hidden="true">'+String.fromCharCode(65+pos)+'</span><span class="opt-body">'+escapeHtml(featuredPlay.opts[idx])+'</span></button>';
+    }).join("");
+    playFeedback.hidden = true;
+  }
+  playOptions.addEventListener("click", function(e){
+    var picked = e.target.closest("button[data-answer]");
+    if(!picked || !playFeedback.hidden) return;
+    playOptions.querySelectorAll("button").forEach(function(btn){
+      btn.disabled = true;
+      var right = isCorrectIdx(featuredPlay, Number(btn.dataset.answer));
+      if(right || btn === picked){
+        var kind = right ? "correct" : "incorrect";
+        btn.classList.add(kind);
+        markOptionResult(btn,kind);
+      }
+    });
+    var verdict = document.getElementById("playVerdict");
+    verdict.textContent = isCorrectIdx(featuredPlay, Number(picked.dataset.answer)) ? "Correct call" : "Ruling: " + correctOptsText(featuredPlay);
+    document.getElementById("playExplanation").textContent = featuredPlay.ex;
+    document.getElementById("playCitation").innerHTML = citeHtml(featuredPlay.ref);
+    playFeedback.hidden = false;
+    verdict.focus();
+  });
+  document.getElementById("nextPlayBtn").addEventListener("click",function(){
+    nextFeaturedPlay();
+    document.getElementById("playTitle").focus();
+    document.getElementById("scenariosIntroView").scrollIntoView({block:"start"});
+  });
+  document.getElementById("browseScenarioBtn").addEventListener("click",function(){
+    document.getElementById("scenarioBrowseTitle").focus();
+    document.getElementById("scenariosStudyView").scrollIntoView({block:"start"});
+  });
 
   // Scenarios get their own read-through list -- unlike the Rules chapters,
   // there's no separate rulebook-style reference text for them, so "study"
