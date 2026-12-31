@@ -130,6 +130,82 @@ var PLAYS = [
   }
 ];
 
+/* Three-person mechanics. Coordinates match the coverage presets. Every clip
+   freezes before the decision so the official's assignment can be tested. */
+var threePositions = {L:[260,370], T:[278,145], C:[12,232]};
+var basePlayers = {
+  A1:[164,152], B1:[168,179], A2:[232,187], B2:[220,207],
+  A3:[51,206], B3:[71,228], A4:[213,297], B4:[198,314],
+  A5:[89,321], B5:[100,302]
+};
+function crewPlay(id, title, details){
+  var moves = {};
+  Object.keys(basePlayers).forEach(function(name){
+    moves[name] = [[0].concat(basePlayers[name])];
+  });
+  Object.assign(moves, details.moves);
+  var play = Object.assign({
+    id:id, title:title, crew:3, cat:"play", type:"play", view:[-8,98],
+    officials:threePositions, air:{}, refs:[], signal:0,
+    opts:["Lead","Trail","Center"]
+  }, details, {moves:moves});
+  PLAYS.push(play);
+}
+PLAYS.forEach(function(play){ play.crew = 2; });
+
+crewPlay(5006, "Left-wing release", {
+  set:"Three-person crew. Lead and Trail are on the right. A3 spots up on the left wing.",
+  q:"A3 catches on the left wing and releases a long try. Whose primary three-point coverage includes this part of the arc?",
+  saw:"A3 releases from the left wing. Who covers this try?", a:2, who:"C",
+  ex:"The release is on Center’s side of the arc, well outside the near lane line extended. Center judges whether A3 was behind the line at release.",
+  cover:"Center covers the left-wing release in this alignment.", ref:"Officials Manual, Three-Point Responsibilities (Crew of Three)",
+  freeze:2300, at:[47,196], moves:{A3:[[0,59,215],[950,47,196]],B3:[[0,73,232],[2250,58,216]]},
+  ball:[[0,"A1"],[420,"A1"],[1060,"A3"],[1850,"A3"],[2300,98,264]], air:{A3:[[1500,0],[1850,1],[2300,.4]]},
+  steps:[[0,"A3 steps out to the left wing."],[1060,"The pass reaches A3."],[1850,"A3 rises for the try."],[2300,"Read the shooter's location at release."]]
+});
+crewPlay(5007, "Right-wing release", {
+  set:"Three-person crew. Trail is on the right sideline. A2 moves outside the arc.",
+  q:"A2 receives a pass on the right wing and takes a long shot. Which official has primary three-point coverage at the release spot?",
+  saw:"A2 releases from the right wing. Who covers this try?", a:1, who:"T",
+  ex:"With Trail on the right, the right wing falls inside Trail’s portion of the arc. Trail has the angle to judge A2’s feet at release.",
+  cover:"Trail has the right wing in this alignment.", ref:"Officials Manual, Three-Point Responsibilities (Crew of Three)",
+  freeze:2400, at:[247,196], moves:{A2:[[0,225,207],[1000,247,196]],B2:[[0,210,230],[2200,235,217]]},
+  ball:[[0,"A1"],[470,"A1"],[1080,"A2"],[1850,"A2"],[2400,192,268]], air:{A2:[[1510,0],[1850,1],[2400,.3]]},
+  steps:[[0,"A2 steps out on the right."],[1080,"A2 gathers the pass."],[1850,"The shot leaves A2’s hand."],[2400,"Locate the release on the arc."]]
+});
+crewPlay(5008, "Watch the lane", {
+  set:"Three-person crew. A1 keeps the ball above the free-throw line while A4 cuts into the lane.",
+  q:"With team control in the frontcourt and the ball above the free-throw line extended, who has primary responsibility for the offensive player's three-second count in the lane?",
+  saw:"A4 stays in the lane while the ball stays high. Who has the primary count?", a:0, who:"L",
+  ex:"The ball stays above the free-throw line extended. From the end line, Lead has primary three-second responsibility for the offensive player in the lane.",
+  cover:"Lead watches A4 while the outside officials cover perimeter action.", ref:"Officials Manual 5.3, Court Coverage",
+  freeze:4200, at:[169,271], moves:{A4:[[0,213,297],[700,169,271],[4200,169,271]],B4:[[0,198,314],[830,156,295]]},
+  ball:[[0,"A1"],[1200,"A1"],[1750,"A2"],[2900,"A2"],[3450,"A1"]],
+  steps:[[0,"A4 cuts in from the right."],[700,"A4 reaches the lane."],[1750,"A2 catches the ball above the line."],[4200,"The ball stays high as A4 holds position."]]
+});
+crewPlay(5009, "Post entry", {
+  set:"Three-person crew. Lead is on the left end line as the offense settles on the right.",
+  officials:{L:[30,370],T:[278,145],C:[12,232]},
+  q:"The post catches on the right block, and most players have settled below the free-throw line extended on Trail’s side. What should Lead do?",
+  saw:"The post catch is secure. What is Lead’s next move?",
+  opts:["Rotate along the end line toward the ball side","Move out to Trail’s spot","Stay on the left and send Center across"], a:0, who:"L",
+  ex:"The ball and the matchup have settled below the free-throw line extended on Trail’s side. Lead initiates the rotation along the end line for an angle into the post.",
+  cover:"Lead initiates the ball-side rotation.", ref:"Officials Manual 2.1.4, Ball Side Mechanic",
+  freeze:2600, at:[196,295], moves:{A2:[[0,232,187],[850,242,252]],B2:[[0,220,207],[900,227,277]],A4:[[0,213,297],[1800,196,295]],B4:[[0,198,314],[1850,179,313]],A1:[[0,164,152],[2550,207,242]],B1:[[0,168,179],[2550,191,260]]},
+  ball:[[0,"A1"],[300,"A1"],[900,"A2"],[1480,"A2"],[2010,"A4"]],
+  steps:[[0,"The offense shifts to the right."],[900,"A2 receives on the wing."],[2010,"A4 catches on the block."],[2600,"The offense remains on this side."]]
+});
+crewPlay(5010, "The weak-side drive", {
+  set:"Three-person crew. A3 drives along the left wing while Lead and Trail stay on the right.",
+  q:"A3 is closely guarded on the left wing in Center’s primary area. Which official takes the on-ball matchup here?",
+  saw:"The matchup stays outside the lane on the left. Who is on-ball?", a:2, who:"C",
+  ex:"A3 and the defender stay in Center’s primary coverage on the left. Center follows the space between them while partners cover their own matchups.",
+  cover:"Center has the on-ball matchup on the weak-side wing.", ref:"Officials Manual 5.3, Court Coverage",
+  freeze:2500, at:[56,245], moves:{A3:[[0,50,189],[1000,50,198],[2500,53,250]],B3:[[0,76,212],[1000,74,217],[2500,73,260]]},
+  ball:[[0,"A1"],[300,"A1"],[850,"A3"]],
+  steps:[[0,"A3 shows for the pass."],[850,"A3 receives on the left wing."],[1500,"The defender stays between A3 and the lane."],[2500,"The matchup remains on Center’s side."]]
+});
+
 /* ---------- drawing ---------- */
 var NS = "http://www.w3.org/2000/svg", W = 316, H = 292, uid = 0;
 function el(n, a, p){ var e = document.createElementNS(NS, n); for(var k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; }
@@ -210,7 +286,7 @@ function at(track, t){
 function scene(svg, play, id, withOfficials){
   svg.setAttribute("viewBox", play.view[0]+" "+play.view[1]+" "+W+" "+H);
   court(svg, play.view, id);
-  if(withOfficials) Object.keys(play.officials).forEach(function(k){ official(k, play.officials[k], svg, id, k === play.who); });
+  if(withOfficials) Object.keys(play.officials).forEach(function(k){ official(k, play.officials[k], svg, id, play.crew === 2 && k === play.who); });
   var ring = el("circle", {r:22, fill:"none", stroke:"#FFE27A", "stroke-width":4, opacity:0}, svg);
   var layer = el("g", {}, svg), tk = {};
   Object.keys(play.moves).sort(function(a, b){ return (play.air[a]?1:0) - (play.air[b]?1:0); }).forEach(function(n){ tk[n] = token(n, layer); });
@@ -379,6 +455,38 @@ function mount(host, play, o){
 }
 function thumb(svg, play){ svg.setAttribute("aria-hidden", "true"); scene(svg, play, "wt"+(++uid), false).draw(play.steps[1][0]); }
 
+var crewSize = 2;
+try { if(localStorage.getItem("whistleLogicCrew") === "3") crewSize = 3; } catch(e) {}
+function reflectCrew(){
+  document.querySelectorAll(".crew-switch [data-crew]").forEach(function(button){
+    button.setAttribute("aria-pressed", String(Number(button.dataset.crew) === crewSize));
+  });
+  document.querySelectorAll("[data-crew-presets]").forEach(function(group){
+    group.hidden = Number(group.dataset.crewPresets) !== crewSize;
+  });
+  document.getElementById("crewTestBtn").textContent = "Start " + crewSize + "-person play test";
+}
+document.querySelectorAll(".crew-switch").forEach(function(control){
+  control.addEventListener("click", function(event){
+    var button = event.target.closest("[data-crew]");
+    if(!button || Number(button.dataset.crew) === crewSize) return;
+    crewSize = Number(button.dataset.crew);
+    try { localStorage.setItem("whistleLogicCrew", String(crewSize)); } catch(e) {}
+    reflectCrew();
+    document.dispatchEvent(new Event("crewchange"));
+  });
+});
+window.WLCrew = {size:function(){ return crewSize; }};
+reflectCrew();
 window.WL_PLAYS = PLAYS;
-window.WLPlayer = { mount:mount, thumb:thumb };
+// Clip the shared hardwood artwork to the playable area of a training diagram.
+function drawFloor(svg){
+  var id = "wf"+(++uid);
+  var floor = el("g", {"aria-hidden":"true", "pointer-events":"none"});
+  var clip = el("clipPath", {id:id+"clip"}, floor);
+  el("rect", {x:10,y:10,width:280,height:360}, clip);
+  court(el("g", {"clip-path":"url(#"+id+"clip)"}, floor), [0,0], id);
+  svg.insertBefore(floor, svg.firstChild);
+}
+window.WLPlayer = { mount:mount, thumb:thumb, drawFloor:drawFloor };
 })();

@@ -1266,6 +1266,22 @@
   .coverage-roles [data-role="lead"]::before{background:#468bc1}
   .coverage-roles button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-2px}
 </style>
+<style>
+  .crew-switch{display:flex;gap:4px;padding:4px;background:var(--surface-raised);border:1px solid var(--line);border-radius:12px;margin:0 0 12px}
+  .crew-switch button{flex:1;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--ink-dim);font-family:inherit;font-size:.96rem;font-weight:650;cursor:pointer}
+  .crew-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+  #scenariosStartTestBtn{margin-top:8px;background:transparent;color:#fff;border:1px solid #fff}
+  #pageDiagrams .cdb-root.court-training{background:var(--surface);padding:16px;border:0;border-top:5px solid var(--accent);border-radius:12px}
+  .court-training .plays-head h2{font-size:1.7rem;text-transform:none;margin:0;letter-spacing:0;line-height:1.1}
+  .court-training .dseg{border:0;border-bottom:1px solid var(--line);border-radius:0;gap:6px}
+  .court-training .dseg button{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ink-dim);font-weight:600}
+  .court-training .dseg button[aria-pressed="true"]{background:transparent;border-bottom-color:var(--accent);color:var(--ink)}
+  .court-training .preset-card{border:0;padding:0;background:transparent}
+  .court-training .preset-court-label{font-family:'Oswald',sans-serif;font-size:1rem}
+  #pageDiagrams .preset-card svg,#pageDiagrams #dqCourt{--line:#fff4dd;--ink:#ff742d;background:#1f2c34;border-radius:10px}
+  #pageDiagrams .preset-card svg{height:min(41svh,410px)}
+  @media(max-width:600px){#pageDiagrams .cdb-root.court-training{padding:12px}}
+  </style>
 </head>
 <body>
 <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
@@ -1748,13 +1764,17 @@
   <div id="pageScenarios" hidden>
     <section class="panel" id="playsPanel">
       <div class="plays-head"><h2>You make the call</h2><span id="playsCount"></span></div>
+      <div class="crew-switch" role="group" aria-label="Crew size">
+        <button type="button" data-crew="2" aria-pressed="true">2-person crew</button>
+        <button type="button" data-crew="3" aria-pressed="false">3-person crew</button>
+      </div>
       <div id="playHost"></div>
       <div class="play-strip" id="playStrip" role="group" aria-label="Choose a play"></div>
     </section>
     <section class="panel" id="scenariosIntroView">
-      <h2>Scenario test</h2>
-      <p>Written game situations that mix several rules at once.</p>
-      <button class="btn-primary" id="scenariosStartTestBtn" type="button">Start a scenario test</button>
+      <h2>Practice test</h2>
+      <button class="btn-primary" type="button" id="crewTestBtn">Test this crew</button>
+      <button class="btn-primary" id="scenariosStartTestBtn" type="button">Written scenarios · All crews</button>
     </section>
     <section class="panel" id="scenariosStudyView">
       <h2>Browse scenarios</h2>
@@ -1772,9 +1792,14 @@
 
   <!-- DIAGRAMS PAGE (Court Diagram Builder tool) -->
   <div id="pageDiagrams" hidden>
-<div class="layout cdb-root">
+<section class="panel layout cdb-root court-training">
+  <div class="plays-head"><h2>Read the court</h2></div>
+  <div class="crew-switch" role="group" aria-label="Crew size">
+        <button type="button" data-crew="2" aria-pressed="true">2-person crew</button>
+        <button type="button" data-crew="3" aria-pressed="false">3-person crew</button>
+      </div>
   <div class="dseg" id="diagramSubNav">
-    <button data-dsub="presets" aria-pressed="true">Presets</button>
+    <button data-dsub="presets" aria-pressed="true">Coverage</button>
     <button data-dsub="quiz" aria-pressed="false">Quiz</button>
     <button data-dsub="build" aria-pressed="false">Build</button>
   </div>
@@ -1922,8 +1947,7 @@
   </div>
 
   <div id="diagramPresetsView">
-    <h2 class="preset-heading">Three-official crew</h2>
-    <div class="preset-grid">
+    <div class="preset-grid" data-crew-presets="3">
       <div class="preset-card">
         <div class="preset-court-wrap">
           <span class="preset-court-label">Primary coverage</span>
@@ -1953,8 +1977,7 @@
       </div>
     </div>
 
-    <h2 class="preset-heading">Two-official crew</h2>
-    <div class="preset-grid">
+    <div class="preset-grid" data-crew-presets="2">
       <div class="preset-card">
         <div class="preset-court-wrap">
           <span class="preset-court-label">Primary coverage</span>
@@ -1973,7 +1996,7 @@
   </div>
 
   <div id="diagramQuizView" hidden>
-    <p class="sub">Every question shows a settled half-court set with the ball and players already in place. Most ask you to read the floor, then tap an official in the tray and tap their correct spot on the court (move anyone by tapping them again and tapping a new spot; check your answer once everyone is placed). Some instead show a three-person crew -- Trail, Lead, and Center -- already on the floor and ask a quick Yes/No: should Lead rotate to the strong side?</p>
+    <p class="hint" id="crewQuizHelp">Choose an official, then tap their spot on the court.</p>
 
     <div class="dq-scenario" id="dqScenario"></div>
 
@@ -2007,7 +2030,7 @@
       <div class="dq-result" id="dqResult" hidden></div>
     </div>
   </div>
-</div>
+</section>
   </div>
 
   <!-- ABOUT PAGE -->
@@ -2119,11 +2142,11 @@ window.whistleIqSaveFile = function(filename, data){
 };
 </script>
 
-<script src="plays.js"></script>
+<script src="plays.js?v=177"></script>
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "176";
+  var APP_VERSION = "177";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -3337,6 +3360,7 @@ window.whistleIqSaveFile = function(filename, data){
   // both -- this is what powers Home's "Start a test" building one session
   // out of Rules and Manual questions together.
   function poolForSelection(sel){
+    if(sel.mode === "crew"){ return Q.filter(function(q){ return q.cat === "play" && q.crew === sel.crew; }); }
     if(sel.mode === "fy"){
       return Q.concat(MQ).filter(function(q){ return fyQuestionMatches(q, sel.secs || []); });
     }
@@ -6084,8 +6108,22 @@ window.whistleIqSaveFile = function(filename, data){
     if(state.seenQuestionIds.indexOf(q.id) === -1) return ["", "New"];
     return state.missed.indexOf(q.id) === -1 ? ["right", "Got it"] : ["wrong", "Missed"];
   }
+  function crewPlays(){
+    return window.WL_PLAYS.filter(function(play){ return play.crew === window.WLCrew.size(); });
+  }
+  document.addEventListener("crewchange", function(){
+    if(playMounted) playMounted.destroy();
+    playMounted = null;
+    playIdx = -1;
+    document.getElementById("playStrip").replaceChildren();
+    if(!document.getElementById("pageScenarios").hidden) renderPlays();
+  });
+  document.getElementById("crewTestBtn").addEventListener("click",function(){
+    showPage("learn","test");
+    startQuiz({mode:"crew",crew:window.WLCrew.size(),cats:{play:true}}, "all");
+  });
   function renderPlayStrip(){
-    var plays = window.WL_PLAYS, strip = document.getElementById("playStrip");
+    var plays = crewPlays(), strip = document.getElementById("playStrip");
     if(!strip.children.length){
       plays.forEach(function(q, i){
         var b = document.createElement("button");
@@ -6106,7 +6144,7 @@ window.whistleIqSaveFile = function(filename, data){
     document.getElementById("playsCount").textContent = got + " of " + plays.length + " right";
   }
   function openPlay(i, scroll){
-    var plays = window.WL_PLAYS, q = plays[i];
+    var plays = crewPlays(), q = plays[i];
     playIdx = i;
     if(playMounted) playMounted.destroy();
     playMounted = window.WLPlayer.mount(document.getElementById("playHost"), q, {
@@ -6128,7 +6166,7 @@ window.whistleIqSaveFile = function(filename, data){
     if(playIdx > -1){ renderPlayStrip(); return; }
     // Open on the first play not yet called right.
     var first = 0;
-    window.WL_PLAYS.some(function(q, i){ if(playStatus(q)[0] !== "right"){ first = i; return true; } return false; });
+    crewPlays().some(function(q, i){ if(playStatus(q)[0] !== "right"){ first = i; return true; } return false; });
     openPlay(first, false);
   }
 
@@ -7352,6 +7390,7 @@ window.whistleIqSaveFile = function(filename, data){
     Array.prototype.forEach.call(diagramSubNavEl.querySelectorAll('button'), function(b){
       b.setAttribute('aria-pressed', b.getAttribute('data-dsub') === name ? 'true' : 'false');
     });
+    document.querySelector('.court-training .crew-switch').hidden = name === 'build';
     diagramBuildViewEl.hidden = (name !== 'build');
     diagramPresetsViewEl.hidden = (name !== 'presets');
     diagramQuizViewEl.hidden = (name !== 'quiz');
@@ -7383,6 +7422,7 @@ window.whistleIqSaveFile = function(filename, data){
     return el;
   }
   function drawPresetStaticCourt(svg){
+    window.WLPlayer.drawFloor(svg);
     svg.appendChild(makeSvgEl('rect', {x:10, y:10, width:280, height:360, rx:4, fill:'none', stroke:'var(--line)', 'stroke-width':2}));
     svg.appendChild(makeSvgEl('path', {d:'M 104 10 A 46 46 0 0 0 196 10', fill:'none', stroke:'var(--line)', 'stroke-width':1.6}));
     svg.appendChild(makeSvgEl('path', {d:'M 34 370 L 34 306 A 116 116 0 0 1 266 306 L 266 370', fill:'none', stroke:'var(--line)', 'stroke-width':1.6}));
@@ -8177,15 +8217,24 @@ window.whistleIqSaveFile = function(filename, data){
     return { x:x, y:y };
   }
 
+  var twoPersonSituations = FLOOR_QUIZ_SCENARIOS.slice(0, 2).map(function(floor){
+    return {type:'placement', mechanics:'2man', side:floor.side, off:floor.off, def:floor.def,
+      cite:'Officials Manual 4.3, Court Coverage.',
+      prompt:'Lead is working the ' + floor.side + ' side of the end line. Place Lead and Trail to box in this frontcourt set.'};
+  });
+  document.addEventListener('crewchange', function(){
+    if(!diagramQuizViewEl.hidden && !dqOnAnswered) dqNewSituation();
+  });
   function dqPickScenario(){
+    var pool = window.WLCrew.size() === 2 ? twoPersonSituations : POSITION_QUIZ_SCENARIOS;
     var idx;
-    if(POSITION_QUIZ_SCENARIOS.length === 1){ idx = 0; }
+    if(pool.length === 1){ idx = 0; }
     else{
-      do{ idx = Math.floor(Math.random() * POSITION_QUIZ_SCENARIOS.length); }
+      do{ idx = Math.floor(Math.random() * pool.length); }
       while(idx === dqLastIdx);
     }
     dqLastIdx = idx;
-    return POSITION_QUIZ_SCENARIOS[idx];
+    return pool[idx];
   }
 
   function dqDrawMarker(type, x, y, verdict){
@@ -8261,7 +8310,7 @@ window.whistleIqSaveFile = function(filename, data){
   function dqRenderCourt(){
     while(dqCourt.firstChild) dqCourt.removeChild(dqCourt.firstChild);
     drawPresetStaticCourt(dqCourt);
-    if(dqScenario.type === 'floor' || dqScenario.type === 'rotate'){ dqDrawPlayers(); }
+    if(dqScenario.off && dqScenario.def){ dqDrawPlayers(); }
     dqCourt.appendChild(makeSvgEl('g', { id:'dqMarkerLayer' }));
     if(dqScenario.type === 'rotate'){
       dqDrawFixedMarker('t', dqScenario.trail.x, dqScenario.trail.y);
@@ -8351,6 +8400,9 @@ window.whistleIqSaveFile = function(filename, data){
         (ok ? '' : ' <em>(dashed outline shows the correct spot)</em>') + '</span></div>';
     });
     var strongSideNote = '';
+    if(dqScenario.mechanics === '2man'){
+      strongSideNote = '<p>Lead works the designated end-line side. Trail works the opposite sideline above the play, keeping the players between the two officials.</p>';
+    }
     if(dqScenario.type === 'floor'){
       var sideLabel = dqScenario.side === 'right' ? 'Right' : 'Left';
       strongSideNote = '<p style="margin:0 0 10px;">Strong side was the <strong>' + sideLabel + '</strong> -- that\'s the side with the ball, and with more of the ten players on it. Trail and Lead work the strong side; Center is opposite, on the weak side.</p>';
@@ -8412,6 +8464,9 @@ window.whistleIqSaveFile = function(filename, data){
   }
 
   function dqNewSituation(){
+    document.getElementById('crewQuizHelp').textContent = window.WLCrew.size() === 2 ?
+      'Select Lead or Trail, then tap the court to place them.' :
+      'Read the floor to place the crew or decide whether Lead should rotate.';
     dqApplyScenario(dqPickScenario());
     dqScenarioEl.textContent = dqScenario.prompt;
     dqScenarioEl.setAttribute('data-mechanics', dqScenario.type === 'floor' ? '3man' : (dqScenario.type === 'rotate' ? 'na' : dqScenario.mechanics));
@@ -8422,7 +8477,7 @@ window.whistleIqSaveFile = function(filename, data){
   dqNewBtn.addEventListener('click', dqNewSituation);
 
   function initPositionQuizIfNeeded(){
-    if(!dqScenario) dqNewSituation();
+    if(!dqScenario || (dqScenario.mechanics === '2man') !== (window.WLCrew.size() === 2)) dqNewSituation();
   }
 
   // ---------- sharing the widget with the Rules/Manual quiz engines ----------

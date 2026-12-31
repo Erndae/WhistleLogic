@@ -1,10 +1,10 @@
 // WhistleLogic -- offline service worker.
 // Bump CACHE_NAME whenever the app is updated so old caches get cleared out.
-var CACHE_NAME = 'whistlelogic-v176';
+var CACHE_NAME = 'whistlelogic-v177';
 var APP_SHELL = [
   './',
   './index.html',
-  './plays.js',
+  './plays.js?v=177',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
