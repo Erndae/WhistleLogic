@@ -1371,6 +1371,45 @@
   .panel.fy-hero{ background:#10181C; }
   .chap-hero{ padding-top:24px !important; } .fy-hero{ padding-top:27px !important; }
   .welcome-card, .confirm-card{ background:var(--stripes) 0 0/100% 9px no-repeat, var(--surface); padding-top:32px; }
+  /* ---------- Home: photo hero, scoreboard, today's play, drill tiles ---------- */
+  .courtside-photo{ min-height:clamp(290px,44vw,380px); }
+  .courtside-photo::before{ background:linear-gradient(180deg,rgba(12,9,6,.62),rgba(12,9,6,.08) 34%,rgba(12,9,6,.18) 52%,rgba(12,9,6,.9)),url('join-photo.webp') 60% 0/cover; animation:heroIn 7s cubic-bezier(.2,.7,.2,1) both; transform-origin:62% 30%; }
+  @keyframes heroIn{ from{ transform:scale(1.14); } to{ transform:none; } }
+  .courtside-photo .brand{ margin-top:4px; }
+  .courtside-photo .tagline{ font-size:clamp(2.2rem,11.4vw,4.2rem); line-height:.98; letter-spacing:-.02em; max-width:none; }
+  #homeContinuePrimaryBtn{ font-size:1.25rem; padding:18px 20px; }
+  #appHeadFull:not([hidden]) ~ .stat-row{ position:relative; background:#0E0F10; border:3px solid #2A2D2F; border-radius:12px; margin-bottom:18px; }
+  #appHeadFull:not([hidden]) ~ .stat-row .stat-tile{ background:none; align-items:center; gap:7px; padding:14px 4px 10px; color:#fff; opacity:1; }
+  #appHeadFull:not([hidden]) ~ .stat-row .stat-tile+.stat-tile{ border-left:1px solid #2A2D2F; }
+  #appHeadFull:not([hidden]) ~ .stat-row .label{ color:#D9D4CA; text-align:center; font-size:.68rem; letter-spacing:.03em; text-transform:none; }
+  .led{ display:none; } #appHeadFull:not([hidden]) ~ .stat-row .led{ display:block; height:34px; width:auto; }
+  #appHeadFull:not([hidden]) ~ .stat-row .num .txt{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .led path{ fill:#FFB52E; } .led path.off{ fill:#26221B; } .stat-tile-btn .led path:not(.off){ fill:#FF5A3C; }
+  .day-play{ margin:0 0 18px; border-radius:14px; overflow:hidden; background:#171410; color:#fff; box-shadow:var(--shadow); }
+  .day-top{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:25px 16px 12px; background:var(--stripes) 0 0/100% 9px no-repeat; }
+  .day-top h2{ margin:0; white-space:nowrap; font-size:1.7rem; line-height:1.05; text-transform:none; letter-spacing:0; color:#fff; }
+  .day-top span{ font-size:.92rem; color:#D9D4CA; text-align:right; }
+  .day-court{ position:relative; display:block; width:100%; aspect-ratio:300/255; padding:0; border:0; background:#2b2118; cursor:pointer; overflow:hidden; }
+  .day-court svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .day-go{ position:absolute; left:50%; bottom:16px; transform:translateX(-50%); padding:14px 26px; border-radius:999px; border:2px solid #fff; background:#B8480F; color:#fff; font:600 1.22rem/1.1 'Oswald',sans-serif; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.45); }
+  .home-h{ margin:4px 0 12px; font-size:1.7rem; line-height:1.05; text-transform:none; letter-spacing:0; }
+  .drills{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+  .drill{ position:relative; display:flex; flex-direction:column; justify-content:flex-end; min-height:178px; padding:12px; border:0; border-radius:14px; overflow:hidden; background:#173A5E; color:#fff; text-align:left; cursor:pointer; font-family:inherit; }
+  .drill img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 0; transform:scale(1.14); transform-origin:78% 10%; }
+  .drill::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(12,9,6,0) 38%,rgba(12,9,6,.94) 78%); }
+  .drill b, .drill small{ position:relative; z-index:1; } .drill b{ font:600 1.24rem/1.12 'Oswald',sans-serif; } .drill small{ font-size:.86rem; line-height:1.3; margin-top:3px; color:#E6E0D6; }
+  .drill:disabled{ cursor:default; } .drill:disabled img{ filter:grayscale(1) brightness(.75); }
+  .drill:not(:disabled):active{ transform:scale(.975); }
+  #homeQuick10Btn{ width:100%; margin:0 0 14px; } #homeSummary:empty{ display:none; }
+  .third-team > div{ width:100%; min-width:0; } .third-team:has(.crew-strip:not([hidden])) > div{ padding-top:120px; }
+  .third-team img{ object-position:78% 50%; }
+  .crew-strip{ display:flex; gap:10px; overflow-x:auto; margin:16px -18px 0; padding:0 18px; scrollbar-width:none; } .crew-strip::-webkit-scrollbar{ display:none; }
+  .crew-strip a{ flex:0 0 auto; width:136px; color:#fff; text-decoration:none; font-size:.86rem; line-height:1.3; }
+  .crew-strip span{ position:relative; display:block; aspect-ratio:4/3; margin-bottom:6px; border-radius:9px; overflow:hidden; background:#000; }
+  .crew-strip .crew-strip-img, .third-team .crew-strip img{ position:absolute; inset:auto; max-width:none; }
+  .home-links{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:18px; } .home-links button{ margin:0; width:auto; padding:12px 4px; font-size:.86rem; text-transform:none; letter-spacing:0; }
+  @media (min-width:700px){ .drills{ grid-template-columns:repeat(4,1fr); } .day-court{ aspect-ratio:auto; height:430px; } }
+  @media (prefers-reduced-motion:reduce){ .courtside-photo::before{ animation:none; } .drill:active{ transform:none; } }
   .third-go{ display:inline-block; margin-top:14px; padding:11px 18px; border-radius:9px; background:#B8480F; color:#fff; font:600 1.06rem/1.25 'Oswald',sans-serif; text-decoration:none; }
   .acct-join{ display:flex; align-items:center; justify-content:center; text-decoration:none; text-align:center; margin:0 0 10px; }
   .acct-join[hidden], .acct-card[hidden]{ display:none; }
@@ -1567,25 +1606,21 @@
 
   <!-- HOME PAGE -->
   <div id="pageHome">
-    <section class="panel" id="homeView">
-      <h2>Practice</h2>
-      <div class="continue-training">
-        <div class="continue-secondary-row">
-          <button class="btn-secondary" id="homeQuick10Btn" type="button">Quick 10</button>
-          <button class="btn-secondary" id="homeMissedQuickBtn" type="button">Missed questions</button>
-          <button class="btn-secondary" id="homeScenarioQuickBtn" type="button">Scenario test</button>
-        </div>
+    <section class="day-play" id="dayPlay" aria-labelledby="dayPlayTitle" hidden>
+      <div class="day-top"><h2 id="dayPlayTitle">What&rsquo;s the call?</h2><span id="dayPlayName"></span></div>
+      <button type="button" class="day-court" id="dayCourt" aria-label="Watch today&rsquo;s play and make the call"><span class="day-go" id="dayGo">Make the call</span></button>
+    </section>
+    <a class="acct-card" href="join.html" data-acct-out hidden><strong>Keep your progress on every device</strong><span>Sign up free or sign in</span></a>
+    <section id="homeView" aria-labelledby="homeDrills">
+      <h2 class="home-h" id="homeDrills">Pick your drill</h2>
+      <div class="drills">
+        <button type="button" class="drill" id="homeScenarioQuickBtn"><img src="signal-32.jpg" alt=""><b>Scenario test</b><small>Real game situations</small></button>
+        <button type="button" class="drill" id="homeSignalBtn"><img src="signal-19.jpg" alt=""><b>Name that signal</b><small>How many in a row?</small></button>
+        <button type="button" class="drill" id="homeFirstYearBtn"><img src="signal-12.jpg" alt=""><b>First-year crash course</b><small id="homeFyNote">Five short days</small></button>
+        <button type="button" class="drill" id="homeMissedQuickBtn"><img src="signal-34.jpg" alt=""><b>Missed questions</b><small id="homeMissedNote"></small></button>
       </div>
-
+      <button class="btn-secondary" id="homeQuick10Btn" type="button">Start a new Quick 10</button>
       <div id="homeSummary" aria-label="Practice summary"></div>
-      <a class="acct-card" href="join.html" data-acct-out hidden><strong>Keep your progress on every device</strong><span>Sign up free or sign in</span></a>
-      <div class="field-label">More</div>
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <button class="btn-secondary" style="width:100%;" id="homeFirstYearBtn">First-year crash course</button>
-        <button class="btn-secondary" style="width:100%;" id="homeBadgesBtn">View badges</button>
-        <button class="btn-secondary" style="width:100%;" id="homeShareBtn">Share my stats</button>
-        <button class="btn-secondary" style="width:100%;" id="homeSupportBtn">Support <span class="brand-name">WhistleLogic</span></button>
-      </div>
     </section>
     <div class="whats-new-note" id="whatsNewBanner" hidden>
       <svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.8 3.7 4 .6-3 2.8.7 4-3.5-1.9-3.5 1.9.7-4-3-2.8 4-.6L8 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
@@ -1593,10 +1628,11 @@
       <button type="button" class="whats-new-dismiss" id="whatsNewDismissBtn" aria-label="Dismiss">&times;</button>
     </div>
     <section class="third-team" aria-labelledby="thirdTeamTitle">
-      <img src="join-photo.webp" alt="" loading="lazy" width="1200" height="675">
+      <img src="courtside.webp" alt="" loading="lazy" width="1440" height="480">
       <div>
         <h2 id="thirdTeamTitle">We&rsquo;re the third team.</h2>
         <p>Two teams come to win. The third comes to get it right. We&rsquo;re a family of officials with one goal: a fair, safe game, every time we step on the floor.</p>
+        <div class="crew-strip" id="crewStrip" hidden></div>
         <a class="third-go" id="crewLink" href="crews.html">Crew photos</a>
       </div>
     </section>
@@ -1604,6 +1640,11 @@
       <h2>Why Officiating Matters</h2>
       <p style="margin:0; line-height:1.5;">Officiating is more than knowing the rules. It requires preparation, sound judgment, consistency, and integrity. Every call contributes to a game that is fair, safe, and played within the spirit of the rules.</p>
     </section>
+    <div class="home-links">
+      <button class="btn-secondary" type="button" id="homeBadgesBtn">Badges</button>
+      <button class="btn-secondary" type="button" id="homeShareBtn">Share my stats</button>
+      <button class="btn-secondary" type="button" id="homeSupportBtn">Support us</button>
+    </div>
     <p class="home-edition-note" id="homeEditionNote"></p>
   </div>
 
@@ -2247,7 +2288,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "185";
+  var APP_VERSION = "186";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -3591,6 +3632,21 @@ window.whistleIqSaveFile = function(filename, data){
     }
   }
 
+  // Seven-segment scoreboard digits for Home. The plain number stays in the
+  // page beside them for screen readers and for the in-quiz stat row.
+  var SEG = {"0":"abcdef","1":"bc","2":"abged","3":"abgcd","4":"fgbc","5":"afgcd","6":"afgedc","7":"abc","8":"abcdefg","9":"abcdfg","-":"g"};
+  var SEG_D = {a:"M4 1h12l-3 3H7z", b:"M17 2v13l-3-2V5z", c:"M17 17v13l-3-3v-8z", d:"M4 31h12l-3-3H7z", e:"M3 17v13l3-3v-8z", f:"M3 2v13l3-2V5z", g:"M4 16l2.5-1.6h7L16 16l-2.5 1.6h-7z"};
+  function ledSvg(text){
+    var chars = String(text).split(""), x = 0, out = "";
+    chars.forEach(function(ch){
+      if(ch === "%"){ out += '<path transform="translate('+x+' 0)" d="M3 18a3 3 0 1 0 .01 0zM11 26a3 3 0 1 0 .01 0zM12 17h2.4L4.4 32H2z"/>'; x += 17; return; }
+      var on = SEG[ch] || "";
+      "abcdefg".split("").forEach(function(s){ out += '<path transform="translate('+x+' 0)" d="'+SEG_D[s]+'"'+(on.indexOf(s) < 0 ? ' class="off"' : '')+'/>'; });
+      x += 20;
+    });
+    return '<svg class="led" viewBox="0 0 '+x+' 32" aria-hidden="true" focusable="false">'+out+'</svg>';
+  }
+  function ledValue(v){ return '<span class="txt">'+v+'</span>'+ledSvg(v === "\u2014" ? "--" : String(v)); }
   function renderStatRow(){
     var acc = state.stats.attempts ? Math.round(100*state.stats.correct/state.stats.attempts) : null;
     var missedTotal = state.missed.length + state.manualMissed.length;
@@ -3599,10 +3655,10 @@ window.whistleIqSaveFile = function(filename, data){
     // quiz is in progress -- see updateStatRowVisibility()) jumps straight
     // into a "Missed questions" test. Disabled when the bank is empty, same
     // as the chip in the test menu.
-    html += '<button type="button" class="stat-tile stat-tile-btn" id="statMissedBtn"'+(missedTotal?"":" disabled")+'><div class="label">Missed bank</div><div class="value accent num">'+missedTotal+'</div></button>';
-    html += '<div class="stat-tile"><div class="label">Lifetime accuracy</div><div class="value num">'+(acc===null?"—":acc+"%")+'</div></div>';
-    html += '<div class="stat-tile"><div class="label">Best streak</div><div class="value num">'+(state.stats.bestStreak||0)+'</div></div>';
-    html += '<div class="stat-tile"><div class="label">Day streak</div><div class="value num">'+currentStreakDisplay()+'</div></div>';
+    html += '<button type="button" class="stat-tile stat-tile-btn" id="statMissedBtn"'+(missedTotal?"":" disabled")+'><div class="label">Missed</div><div class="value accent num">'+ledValue(missedTotal)+'</div></button>';
+    html += '<div class="stat-tile"><div class="label">Accuracy</div><div class="value num">'+ledValue(acc===null?"\u2014":acc+"%")+'</div></div>';
+    html += '<div class="stat-tile"><div class="label">Best streak</div><div class="value num">'+ledValue(state.stats.bestStreak||0)+'</div></div>';
+    html += '<div class="stat-tile"><div class="label">Day streak</div><div class="value num">'+ledValue(currentStreakDisplay())+'</div></div>';
     document.getElementById("statRow").innerHTML = html;
     updateStatRowVisibility();
   }
@@ -4127,21 +4183,80 @@ window.whistleIqSaveFile = function(filename, data){
     if(week.attempts){
       var weekAcc = Math.round(100*week.correct/week.attempts);
       html += '<p class="hint" style="margin:0 0 14px;">This week: <strong class="num">'+week.sessions+'</strong> session'+(week.sessions===1?"":"s")+', <strong class="num">'+week.attempts+'</strong> question'+(week.attempts===1?"":"s")+', <strong class="num">'+weekAcc+'%</strong> accuracy'+(week.activeDays>1?' across '+week.activeDays+' days':'')+'.</p>';
-    } else {
-      html += '<p class="hint" style="margin:0 0 14px;">No practice yet this week.</p>';
     }
     var totalMissed = state.missed.length + state.manualMissed.length;
-    if(totalMissed){
-      html += '<a href="#" class="hint missed-bank-link" id="homeMissedBankLink">You have <strong class="num">'+totalMissed+'</strong> question'+(totalMissed===1?"":"s")+' in your missed-questions bank &mdash; tap to practice them.</a>';
-    } else if(state.stats.attempts){
-      html += '<p class="hint" style="margin:0;">No missed questions to review.</p>';
-    }
+    document.getElementById("homeMissedNote").textContent = totalMissed ? totalMissed + " to fix" : "None right now";
+    var fyDone = Object.keys(state.firstYear.days).filter(function(k){ return state.firstYear.days[k]; }).length;
+    document.getElementById("homeFyNote").textContent = fyDone ? fyDone + " of 5 days done" : "Five short days";
+    renderDayPlay();
+    loadCrewStrip();
     document.getElementById("homeSummary").innerHTML = html;
     var badgesBtn = document.getElementById("homeBadgesBtn");
-    if(badgesBtn) badgesBtn.textContent = "View badges (" + countEarnedBadges() + " of " + BADGES.length + ")";
+    if(badgesBtn) badgesBtn.textContent = "Badges " + countEarnedBadges() + "/" + BADGES.length;
     renderWhatsNew();
     updateContinueTraining();
   }
+  // Today's play: a different one each day, running on a loop. It only runs
+  // while it's on screen, so it never drains a phone in the background.
+  var dayIdx = 0, dayShown = false;
+  function renderDayPlay(){
+    var box = document.getElementById("dayPlay"), plays = window.WLPlayer ? crewPlays() : [];
+    box.hidden = !plays.length;
+    if(!plays.length) return;
+    var d = new Date();
+    dayIdx = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5) % plays.length;
+    var q = plays[dayIdx];
+    document.getElementById("dayPlayName").textContent = q.title;
+    document.getElementById("dayGo").textContent = playStatus(q)[0] === "right" ? "You got it. Watch again" : "Make the call";
+    if(dayShown) startDayPlay();
+  }
+  function stopDayPlay(){ var s = document.querySelector("#dayCourt svg"); if(s) s.remove(); }
+  function startDayPlay(){
+    stopDayPlay();
+    var q = crewPlays()[dayIdx]; if(!q) return;
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("aria-hidden", "true"); svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
+    document.getElementById("dayCourt").prepend(svg);
+    window.WLPlayer.loop(svg, q);
+  }
+  if(window.IntersectionObserver) new IntersectionObserver(function(es){
+    dayShown = es[es.length-1].isIntersecting;
+    if(dayShown) startDayPlay(); else stopDayPlay();
+  }).observe(document.getElementById("dayCourt"));
+  else dayShown = true;
+  document.getElementById("dayCourt").addEventListener("click", function(){ showPage("scenarios"); openPlay(dayIdx, true); });
+  document.getElementById("homeSignalBtn").addEventListener("click", function(){ goToSignalGame(); });
+
+  function goToSignalGame(){
+    showPage("learn"); showLearnSub("manual"); showManualSub("signals");
+    document.getElementById("signalCheck").scrollIntoView({block:"start"});
+  }
+
+  // The newest approved crew photos, once per visit. Hidden until there are some.
+  var crewAsked = false;
+  function loadCrewStrip(){
+    var A = window.WLAccount;
+    if(crewAsked || !A) return;
+    crewAsked = true;
+    A.ready.then(function(on){ return on ? A.call("/crews") : null; }).then(function(d){
+      if(!d || !d.crews || !d.crews.length) return;
+      var strip = document.getElementById("crewStrip");
+      d.crews.slice(0, 6).forEach(function(c){
+        var a = document.createElement("a"), f = document.createElement("span"), i = document.createElement("img");
+        a.href = "crews.html"; i.alt = ""; i.src = A.crewUrl(c.id);
+        i.onload = function(){ // same framing as the crew page
+          var q = i.naturalWidth / i.naturalHeight / (4/3), w = Math.max(1, q), t = Math.max(1, 1/q), k = c.crop || [.5, t > 1 ? .15 : .5, 1], z = Math.max(k[2], 1/Math.max(w, t));
+          w *= z; t *= z;
+          i.style.width = w*100+"%"; i.style.height = t*100+"%"; i.style.left = (1-w)*(w > 1 ? k[0] : .5)*100+"%"; i.style.top = (1-t)*(t > 1 ? k[1] : .5)*100+"%";
+        };
+        f.appendChild(i); a.appendChild(f);
+        a.appendChild(document.createTextNode(c.refs[0][0] + (c.refs.length > 1 ? " +" + (c.refs.length-1) : "")));
+        strip.appendChild(a);
+      });
+      strip.hidden = false;
+    }).catch(function(){});
+  }
+
   // Drives the dynamic primary action in Home's "Continue training" group:
   // CONTINUE SESSION when a quiz was left mid-answer (Rules/combined test or
   // the Officials Manual test -- checked by the view that's left showing,
