@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Join WhistleLogic, free basketball referee training</title>
+<meta name="description" content="Free basketball referee training. Watch the play, make the call, and keep your progress on every device.">
+<meta name="theme-color" content="#171410">
+<meta name="referrer" content="strict-origin">
+<meta property="og:title" content="You make the call. Free referee training.">
+<meta property="og:description" content="Watch the play, make the call, and see the ruling.">
+<meta property="og:image" content="https://whistlelogic.com/social-preview.png">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+      :root{
+        --paper:#f3efe6;
+        --card:#fffdf8;
+        --ink:#171410;
+        --muted:#6d6355;
+        --line:#e2dac8;
+        --orange:#c2410c;
+        --orange-dark:#9a3412;
+        --orange-tint:#fbe9dc;
+        --ok:#166534;
+        --ok-tint:#e3f2e4;
+        --err:#b91c1c;
+        --err-tint:#fbe7e4;
+        --warn-tint:#fdf0d3;
+        --warn-ink:#7c4a03;
+        --radius:18px;
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{
+        margin:0;background:var(--paper);color:var(--ink);
+        font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:17px;line-height:1.5;
+      }
+      .stripes{height:10px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,#fff 14px 28px)}
+      .wrap{max-width:1120px;margin:0 auto;padding:0 20px 56px}
+      header{
+        display:flex;align-items:center;justify-content:space-between;gap:16px;
+        padding:20px 0 6px;flex-wrap:wrap;
+      }
+      .wordmark{display:flex;align-items:baseline;gap:12px;text-decoration:none;color:var(--ink)}
+      .wordmark .name{
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:32px;
+        letter-spacing:.01em;line-height:1;
+      }
+      .wordmark .tag{
+        font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:14px;
+        letter-spacing:.14em;text-transform:uppercase;color:var(--orange);
+      }
+      .free-pill{
+        font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:15px;
+        letter-spacing:.1em;text-transform:uppercase;
+        background:var(--ink);color:#fff;border-radius:999px;padding:7px 16px;
+      }
+      .free-pill b{color:#fda25f;font-weight:700}
+
+      .grid{
+        display:grid;gap:28px;margin-top:18px;align-items:start;
+        grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);
+        grid-template-rows:auto 1fr;grid-template-areas:"intro form" "benefits form";
+      }
+      .intro{grid-area:intro}
+      .benefits{grid-area:benefits}
+      .auth{grid-area:form}
+
+      .photo{
+        position:relative;border-radius:var(--radius);overflow:hidden;
+        box-shadow:0 14px 34px rgba(23,20,16,.18);
+      }
+      .photo img{display:block;width:100%;height:340px;object-fit:cover;object-position:center 38%}
+      .photo .shade{
+        position:absolute;inset:0;
+        background:linear-gradient(180deg,rgba(10,8,6,.06) 30%,rgba(10,8,6,.78) 100%);
+      }
+      .photo .caption{position:absolute;left:24px;right:24px;bottom:20px;color:#fff}
+      .photo .caption .kicker{
+        font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:15px;
+        letter-spacing:.16em;text-transform:uppercase;color:#ffb37e;margin:0 0 2px;
+      }
+      h1{
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;
+        font-size:clamp(44px,6vw,64px);line-height:.98;margin:0;letter-spacing:.005em;
+      }
+      .lede{font-size:19px;color:#3d362c;margin:20px 2px 0;max-width:34em}
+      .lede strong{color:var(--ink)}
+
+      .benefits ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:14px}
+      .benefits li{
+        display:flex;gap:14px;align-items:flex-start;background:var(--card);
+        border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+      }
+      .chip{
+        flex:0 0 auto;font-family:"Barlow Condensed",sans-serif;font-weight:700;
+        font-size:14px;letter-spacing:.1em;text-transform:uppercase;
+        background:var(--orange-tint);color:var(--orange-dark);
+        border-radius:8px;padding:4px 10px;margin-top:2px;min-width:74px;text-align:center;
+      }
+      .benefits p{margin:0;color:#3d362c}
+      .benefits p b{color:var(--ink)}
+
+      /* ---------- auth card ---------- */
+      .auth{
+        background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+        box-shadow:0 14px 34px rgba(23,20,16,.10);padding:26px 26px 24px;
+        position:sticky;top:20px;
+      }
+      .auth h2{
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:34px;
+        line-height:1.05;margin:0;
+      }
+      .auth .sub{color:var(--muted);margin:6px 0 0;font-size:16px}
+
+      .tabs{
+        display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:20px;
+        background:#ece5d4;border-radius:12px;padding:4px;
+      }
+      .tabs button{
+        font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:19px;
+        letter-spacing:.06em;text-transform:uppercase;
+        border:0;background:transparent;color:var(--muted);border-radius:9px;
+        padding:10px 8px;cursor:pointer;min-height:44px;
+      }
+      .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+      .tabs button:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+        outline:3px solid rgba(194,65,12,.45);outline-offset:2px;
+      }
+
+      form{margin-top:20px;display:grid;gap:14px}
+      form[hidden]{display:none}
+      .field{display:grid;gap:6px}
+      label{font-weight:600;font-size:15px}
+      label .opt{color:var(--muted);font-weight:500}
+      input,select{
+        font:inherit;font-size:16px;color:var(--ink);background:#fff;
+        border:1.5px solid #cfc4ab;border-radius:11px;padding:12px 14px;width:100%;
+        min-height:48px;
+      }
+      input::placeholder{color:#a2977f}
+      input:focus,select:focus{border-color:var(--orange);outline:none;box-shadow:0 0 0 3px rgba(194,65,12,.18)}
+      .hint{font-size:14px;color:var(--muted);margin:0}
+      .row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+      .linkish{
+        border:0;background:none;padding:6px 2px;cursor:pointer;color:var(--orange-dark);
+        font:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;
+        min-height:36px;
+      }
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:10px;
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;
+        letter-spacing:.07em;text-transform:uppercase;text-decoration:none;
+        border:0;border-radius:12px;padding:14px 20px;cursor:pointer;min-height:54px;width:100%;
+      }
+      .btn-primary{background:var(--orange);color:#fff}
+      .btn-primary:hover{background:var(--orange-dark)}
+      .btn-primary:disabled{opacity:.6;cursor:wait}
+      .btn-google{
+        background:#fff;color:var(--ink);border:1.5px solid #cfc4ab;
+        font-family:"Barlow",sans-serif;font-weight:600;font-size:16px;
+        letter-spacing:0;text-transform:none;min-height:50px;
+      }
+      .btn-google:hover{border-color:var(--ink)}
+      .btn-google:disabled{opacity:.6;cursor:wait}
+      .divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:14px;margin:18px 0 0}
+      .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+      .msg{display:none;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.45;margin-top:16px}
+      .msg.show{display:block}
+      .msg.error{background:var(--err-tint);color:var(--err)}
+      .msg.success{background:var(--ok-tint);color:var(--ok)}
+      .msg.info{background:var(--warn-tint);color:var(--warn-ink)}
+      .fineprint{font-size:14px;color:var(--muted);margin:16px 0 0;text-align:center}
+      .fineprint a{color:var(--orange-dark);font-weight:600}
+      .switch{font-size:15.5px;color:var(--muted);margin:14px 0 0;text-align:center}
+      .switch button{padding:6px 2px}
+
+      .signedin{display:none;margin-top:20px;text-align:center}
+      .signedin.show{display:block}
+      .avatar{
+        width:64px;height:64px;border-radius:50%;margin:0 auto 12px;
+        background:repeating-linear-gradient(90deg,var(--ink) 0 7px,#fff 7px 14px);
+        border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;
+      }
+      .avatar span{
+        background:var(--orange);color:#fff;border-radius:50%;width:38px;height:38px;
+        display:flex;align-items:center;justify-content:center;
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;
+      }
+      .signedin .who{font-weight:700;font-size:19px;margin:0}
+      .signedin .email{color:var(--muted);margin:2px 0 18px;word-break:break-all}
+      .signedin .btn{margin-bottom:10px}
+      .btn-ghost{background:transparent;color:var(--muted);font-size:17px;min-height:44px}
+      .btn-ghost:hover{color:var(--ink)}
+
+      .grid>*{min-width:0}
+      .benefits li p{min-width:0}
+      footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px}
+      footer p{margin:0 0 6px;max-width:62em}
+      footer a{color:var(--orange-dark);font-weight:600}
+
+      @media (max-width:880px){
+        .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "form" "benefits";grid-template-rows:none}
+        .auth{position:static;padding:22px 18px}
+        .photo img{height:290px}
+        .photo .caption{left:18px;right:18px;bottom:16px}
+        .photo .caption .kicker{font-size:13px}
+        h1{font-size:42px}
+        .free-pill{font-size:13px;letter-spacing:.06em;padding:7px 13px}
+        .wordmark .tag{display:none}
+      }
+      @media (prefers-reduced-motion:no-preference){
+        .btn,.tabs button{transition:background .15s ease,border-color .15s ease}
+      }
+    
+      /* ---------- WhistleLogic additions ---------- */
+      [hidden]{display:none !important}
+      body{color-scheme:light;padding-bottom:env(safe-area-inset-bottom)}
+      .stripes{height:calc(10px + env(safe-area-inset-top))}
+      .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+      .two select{padding-right:8px}
+      .tick{display:flex;gap:11px;align-items:flex-start;font-weight:500;font-size:16px;line-height:1.4;cursor:pointer}
+      .tick input{flex:none;width:24px;min-height:0;height:24px;margin:0;padding:0;accent-color:var(--orange)}
+      .tick a,.state a:not(.btn){color:var(--orange-dark);font-weight:600}
+      .btn-google{font-size:17px;min-height:54px;border-color:var(--ink)}
+      .state{margin-top:18px} .state p{margin:0 0 16px} .state .hint{margin:12px 0 0;text-align:center}
+      .avatar{margin:18px auto 0}
+      @media (max-width:380px){ .free-pill{font-size:12px;padding:6px 11px} }
+</style>
+</head>
+<body>
+<div class="stripes" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <a class="wordmark" href="./index.html#home"><span class="name">WhistleLogic</span><span class="tag">Basketball Referee Training</span></a>
+    <span class="free-pill">Free for officials &middot; <b>No card required</b></span>
+  </header>
+  <main class="grid">
+    <section class="intro">
+      <div class="photo">
+        <img src="join-photo.webp" alt="A basketball official in a striped shirt watching play develop down the court" width="1200" height="675">
+        <div class="shade"></div>
+        <div class="caption"><p class="kicker">Basketball Referee Training</p><h1>Know the rules.<br>Read the game.</h1></div>
+      </div>
+      <p class="lede">Built for officials who want to know the rules, sharpen their judgment, and be more confident on the court. <strong>WhistleLogic is free.</strong> Make an account and your progress follows you to every device.</p>
+    </section>
+
+    <section class="auth" aria-label="Sign up or sign in">
+      <div class="state" id="wait"><h2>One moment&hellip;</h2></div>
+      <div class="state" id="closed" hidden><h2>Sign-up opens soon</h2><p>You don&rsquo;t need an account to train. Every play, rule and signal is open now.</p><a class="btn btn-primary" href="./index.html#scenarios">Start training</a></div>
+      <div class="state" id="inapp" hidden>
+        <h2>Open this page in your browser</h2>
+        <p>Google doesn&rsquo;t allow sign-in from inside <span id="appName">this app</span>. Tap the menu (usually &hellip; in a corner) and choose to open in your browser, or copy the link and paste it into Safari or Chrome.</p>
+        <button class="btn btn-primary" id="copy" type="button">Copy the link</button>
+        <p class="hint" id="copyNote">whistlelogic.com/join</p>
+      </div>
+      <div class="state" id="done" hidden style="text-align:center">
+        <div class="avatar" aria-hidden="true"><span id="initial"></span></div>
+        <h2 id="doneTitle" style="margin:12px 0 8px"></h2><p id="doneText"></p>
+        <a class="btn btn-primary" href="./index.html#home">Start training</a>
+      </div>
+      <div id="account" hidden>
+        <h2 id="formTitle">Create your free account</h2>
+        <p class="sub" id="sub">One account for rules study, scenario tests, and your missed-question bank.</p>
+        <div class="tabs" id="tabs" role="group" aria-label="Sign up or sign in">
+          <button type="button" id="tabUp" aria-selected="true" aria-pressed="true">Sign up</button>
+          <button type="button" id="signIn" aria-selected="false" aria-pressed="false">Sign in</button>
+        </div>
+        <p class="msg error" id="err" role="alert"></p>
+        <form id="form" novalidate>
+          <div class="field"><label for="first">First name</label><input id="first" name="given-name" autocomplete="given-name" maxlength="40" placeholder="Your first name"></div>
+          <div class="two">
+            <div class="field"><label for="years">Years officiating</label><select id="years"><option value="">Choose</option><option value="0">Not started yet</option><option value="1-2">1 to 2</option><option value="3-5">3 to 5</option><option value="6-10">6 to 10</option><option value="11+">11 or more</option></select></div>
+            <div class="field"><label for="state">State</label><select id="state" autocomplete="address-level1"><option value="">Choose</option></select></div>
+          </div>
+          <div class="field"><label for="assoc">Association / assigner <span class="opt">(optional)</span></label><input id="assoc" name="organization" autocomplete="organization" maxlength="80" placeholder="Who you work games for"></div>
+          <label class="tick"><input type="checkbox" id="weekly"><span>Email me the play of the week once it starts. I can stop it anytime.</span></label>
+          <label class="tick"><input type="checkbox" id="agree"><span>I&rsquo;m 13 or older and I agree to the <a href="privacy.html#accounts" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+          <button class="btn btn-google" id="submit" type="submit"><svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span id="submitText">Sign up with Google</span></button>
+        </form>
+        <div id="inPane" hidden style="margin-top:20px"><button class="btn btn-google" id="googleIn" type="button"><svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Sign in with Google</span></button></div>
+        <p class="fineprint" id="fine">Google confirms your email. WhistleLogic never sees your password.</p>
+      </div>
+      <p class="fineprint" id="skip">Just want to look around? <a href="./index.html#home">Start training free</a></p>
+    </section>
+
+    <section class="benefits" aria-label="What you get">
+      <ul>
+        <li><span class="chip">Study</span><p><b>Learn the Rules Book and Officials Manual</b> at your own pace, with crew of two and crew of three mechanics.</p></li>
+        <li><span class="chip">Test</span><p><b>Make the call</b> on animated plays, rule questions and game situations, then work through your missed-question bank.</p></li>
+        <li><span class="chip">Search</span><p><b>Quickly find rules, rulings, and topics</b> when you need an answer: before the game, not after it.</p></li>
+      </ul>
+    </section>
+  </main>
+  <footer><p>WhistleLogic is an independent educational tool and is not affiliated with or endorsed by NFHS. Always consult current official NFHS publications and your state association for authoritative rulings.</p><p><a href="privacy.html">Privacy policy</a></p></footer>
+</div>
+<script src="account.js?v=179"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), A = window.WLAccount;
+  const show = id => { for(const x of ["wait","closed","inapp","done","account"]) $(x).hidden = x !== id; };
+  const fail = t => { $("err").textContent = t; $("err").classList.toggle("show", !!t); };
+  const tab = up => { fail(""); $("form").hidden = !up; $("inPane").hidden = up; for(const [id, on] of [["tabUp", up], ["signIn", !up]]){ $(id).setAttribute("aria-selected", on); $(id).setAttribute("aria-pressed", on); }
+    $("formTitle").textContent = up ? "Create your free account" : "Welcome back"; $("sub").textContent = up ? "One account for rules study, scenario tests, and your missed-question bank." : "Sign in and pick up where you left off."; };
+  const N = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",Other:"Outside the US"};
+  for(const k in N) $("state").add(new Option(N[k], k));
+
+  let code = "";
+  const welcome = (u, fresh) => {
+    $("skip").hidden = true; show("done"); $("initial").textContent = Array.from(u.first)[0].toUpperCase();
+    $("doneTitle").textContent = (fresh ? "You're in, " : "Welcome back, ") + u.first + ".";
+    $("doneText").textContent = "Your progress will save to " + u.email + " and follow you to any device you sign in on.";
+  };
+  const trade = profile => A.finish(code, profile).then(d => {
+    if(d.token) return welcome(d.user, d.created);
+    show("account"); $("submit").disabled = false;
+    if(d.needProfile){
+      tab(true); $("tabs").hidden = true; $("sub").textContent = "Tell us a little about you and you're in.";
+      $("formTitle").textContent = "Almost done"; $("submit").querySelector("svg").style.display = "none"; $("submit").className = "btn btn-primary"; $("submitText").textContent = "Create my account";
+      $("fine").textContent = "Signed in with Google as " + d.email + ".";
+    } else { reset(); fail("That sign-in timed out. Please try again."); }
+  }).catch(() => { show("account"); $("submit").disabled = false; if(!profile) reset(); fail("Couldn't reach WhistleLogic. Check your connection and try again."); });
+  const reset = () => { code = ""; $("submit").querySelector("svg").style.display = ""; $("submit").className = "btn btn-google"; $("submitText").textContent = "Sign up with Google"; $("tabs").hidden = false; };
+  const start = p => { fail(""); $("submit").disabled = $("googleIn").disabled = true; A.begin(p).catch(() => { $("submit").disabled = $("googleIn").disabled = false; fail("This browser is blocking sign-in. Turn off private browsing or try another browser."); }); };
+
+  $("tabUp").addEventListener("click", () => tab(true));
+  $("signIn").addEventListener("click", () => tab(false));
+  $("googleIn").addEventListener("click", () => start(null));
+  $("form").addEventListener("submit", e => {
+    e.preventDefault();
+    const p = {first:$("first").value.trim(), years:$("years").value, state:$("state").value, assoc:$("assoc").value.trim(), weekly:$("weekly").checked};
+    const miss = !p.first ? "first" : !p.years ? "years" : !p.state ? "state" : "";
+    if(miss){ fail({first:"Add your first name.", years:"Choose how long you've officiated.", state:"Choose your state."}[miss]); return $(miss).focus(); }
+    if(!$("agree").checked){ fail("Check the box to confirm you're 13 or older and agree to the privacy policy."); return $("agree").focus(); }
+    fail("");
+    if(code){ $("submit").disabled = true; trade(p); } else start(p);
+  });
+  $("copy").addEventListener("click", () => {
+    navigator.clipboard.writeText("https://whistlelogic.com/join").then(() => { $("copyNote").textContent = "Copied. Paste it into Safari or Chrome."; }, () => { $("copyNote").textContent = "Copy this: whistlelogic.com/join"; });
+  });
+  /* coming back with the browser's Back button restores a disabled button */
+  addEventListener("pageshow", e => { if(e.persisted) $("submit").disabled = $("googleIn").disabled = false; });
+
+  const m = /^#signin=(?:code\.([\w-]{43})|(\w+))$/.exec(location.hash);
+  if(location.hash) history.replaceState(null, "", location.pathname);
+  /* back from Google, or sent here to sign in: go straight to the card, not the photo */
+  const jump = !!m || location.search === "?signin";
+  if(jump) new MutationObserver((_, o) => { if($("wait").hidden){ o.disconnect(); document.querySelector(".auth").scrollIntoView({block:"start"}); } }).observe($("wait"), {attributes:true});
+  A.ready.then(on => {
+    if(!on) return show("closed");
+    if(A.user() && !(m && m[1])) return welcome(A.user(), false);
+    if(m && m[1]){ code = m[1]; return trade(null); }
+    if(A.inAppBrowser()){ $("appName").textContent = A.inAppBrowser(); return show("inapp"); }
+    show("account"); if(location.search === "?signin") tab(false);
+    if(m) fail(m[2] === "cancelled" ? "Sign-in was cancelled." : m[2] === "expired" ? "That sign-in timed out. Please try again." : "Google sign-in didn't work. Please try again.");
+  });
+}
+</script>
+</body>
+</html>

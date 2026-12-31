@@ -1,10 +1,13 @@
 // WhistleLogic -- offline service worker.
 // Bump CACHE_NAME whenever the app is updated so old caches get cleared out.
-var CACHE_NAME = 'whistlelogic-v178';
+var CACHE_NAME = 'whistlelogic-v179';
 var APP_SHELL = [
   './',
   './index.html',
-  './plays.js?v=177',
+  './plays.js?v=179',
+  './account.js?v=179',
+  './join.html',
+  './join-photo.webp',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -41,7 +44,7 @@ self.addEventListener('fetch', function(event){
   var req = event.request;
   if(req.method !== 'GET') return;
   // The reminder-server settings file is always read fresh from the network.
-  if(req.url.indexOf('push-config.json') !== -1) return;
+  if(req.url.indexOf('push-config.json') !== -1 || req.url.indexOf('account-config.json') !== -1) return;
 
   event.respondWith(
     caches.match(req).then(function(cached){

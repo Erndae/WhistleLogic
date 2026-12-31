@@ -458,6 +458,7 @@ function thumb(svg, play){ svg.setAttribute("aria-hidden", "true"); scene(svg, p
 var crewSize = 2;
 try { if(localStorage.getItem("whistleLogicCrew") === "3") crewSize = 3; } catch(e) {}
 function reflectCrew(){
+  if(!document.getElementById("crewTestBtn")) return;   // the sign-up page has no crew switch
   document.querySelectorAll(".crew-switch [data-crew]").forEach(function(button){
     button.setAttribute("aria-pressed", String(Number(button.dataset.crew) === crewSize));
   });
@@ -488,5 +489,18 @@ function drawFloor(svg){
   court(el("g", {"clip-path":"url(#"+id+"clip)"}, floor), [0,0], id);
   svg.insertBefore(floor, svg.firstChild);
 }
-window.WLPlayer = { mount:mount, thumb:thumb, drawFloor:drawFloor };
+/* a silent, repeating play for the sign-up page; a still frame under reduced motion */
+function loop(svg, play){
+  var sc = scene(svg, play, "wl"+(++uid), true), t = 0, last = 0;
+  sc.draw(reduced() ? play.freeze : 0);
+  if(reduced()) return;
+  requestAnimationFrame(function tick(now){
+    if(!svg.isConnected) return;
+    t += last ? Math.min(now - last, 60) : 0; last = now;
+    if(t > play.freeze + 1500) t = -500;
+    sc.draw(Math.max(0, Math.min(t, play.freeze))); sc.ring(t > play.freeze);
+    requestAnimationFrame(tick);
+  });
+}
+window.WLPlayer = { mount:mount, thumb:thumb, drawFloor:drawFloor, loop:loop };
 })();

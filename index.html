@@ -1366,6 +1366,13 @@
   #pageLearn .sec-group{ text-transform:none; letter-spacing:0; }
   #rulesSubNav, #manualSubNav{ width:100%; transform:none; }
   @media (prefers-reduced-motion: reduce){ .rule-tile:active{ transform:none; } .sec-card summary::after{ transition:none; } }
+
+  .acct-join{ display:flex; align-items:center; justify-content:center; text-decoration:none; text-align:center; margin:0 0 10px; }
+  .acct-join[hidden], .acct-card[hidden]{ display:none; }
+  #welcomeDismissBtn{ width:100%; }
+  .acct-card{ display:block; margin:0 0 18px; padding:14px 16px; border-radius:11px; background:#B8480F; color:#fff; text-decoration:none; line-height:1.35; }
+  .acct-card strong{ display:block; font:600 1.12rem/1.25 'Oswald',sans-serif; }
+  .acct-card span{ text-decoration:underline; text-underline-offset:3px; }
 </style>
 </head>
 <body>
@@ -1379,6 +1386,7 @@
       <li><span class="tag">Test</span> Challenge yourself with rule questions, mechanics, game situations, and your missed-question bank.</li>
       <li><span class="tag">Search</span> Quickly find rules, rulings, and topics when you need an answer.</li>
     </ul>
+    <a class="btn-primary acct-join" href="join.html" data-acct-out hidden>Create a free account</a>
     <button class="btn-primary" id="welcomeDismissBtn" style="margin-top:0;">Let&rsquo;s get started</button>
   </div>
 </div>
@@ -1550,6 +1558,7 @@
       </div>
 
       <div id="homeSummary" aria-label="Practice summary"></div>
+      <a class="acct-card" href="join.html" data-acct-out hidden><strong>Keep your progress on every device</strong><span>Sign up free or sign in</span></a>
       <div class="field-label">More</div>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button class="btn-secondary" style="width:100%;" id="homeFirstYearBtn">First-year crash course</button>
@@ -2110,6 +2119,21 @@
 
   <!-- PROGRESS & DATA PAGE -->
   <div id="pageProgressData" hidden>
+    <section class="panel" id="acctPanel" hidden>
+      <h2 id="acctTitle">Your account</h2>
+      <div data-acct-out hidden>
+        <p class="hint" style="margin:0 0 14px;">Sign in and your progress, streak and missed questions follow you to any device. It&rsquo;s free, and you never have to.</p>
+        <a class="btn-primary acct-join" href="join.html">Sign up or sign in</a>
+      </div>
+      <div id="acctIn" hidden>
+        <p style="margin:0 0 4px;" id="acctEmail"></p>
+        <p class="hint" style="margin:0 0 14px;" id="acctSynced"></p>
+        <label class="rem-check"><input type="checkbox" id="acctWeekly"><span>Email me the play of the week once it starts</span></label>
+        <button class="btn-secondary" id="acctOutBtn" type="button" style="width:100%; margin-top:14px;">Sign out</button>
+        <button class="btn-link" id="acctDeleteBtn" type="button">Delete my account</button>
+      </div>
+      <p class="hint reminders-note" id="acctNote" role="status" aria-live="polite" hidden></p>
+    </section>
     <section class="panel" id="remindersPanel" hidden>
       <h2>Reminders</h2>
       <p class="hint" style="margin:0 0 14px;">Get a gentle nudge to practice: a daily study reminder, a streak reminder, and a weekly progress summary. Reminders are optional, you can change each one after turning them on, and you can turn them off any time.</p>
@@ -2141,7 +2165,7 @@
     </section>
     <section class="panel">
       <h2>Progress &amp; Data</h2>
-      <p class="hint" style="margin:0 0 18px;">Your progress and missed-questions bank are saved in this browser only. Use these to back it up, move it to another device, or start over.</p>
+      <p class="hint" style="margin:0 0 18px;"><span id="dataWhere">Your progress and missed-questions bank are saved in this browser only.</span> Use these to back it up, move it to another device, or start over.</p>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button class="btn-secondary" style="width:100%; margin-top:0;" id="homeExportBtn">Save my progress</button>
         <button class="btn-secondary" style="width:100%;" id="homeImportBtn">Load progress</button>
@@ -2208,11 +2232,12 @@ window.whistleIqSaveFile = function(filename, data){
 };
 </script>
 
-<script src="plays.js?v=177"></script>
+<script src="plays.js?v=179"></script>
+<script src="account.js?v=179"></script>
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "178";
+  var APP_VERSION = "179";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -3272,6 +3297,7 @@ window.whistleIqSaveFile = function(filename, data){
   }
   function saveState(){
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ /* ignore */ }
+    if(window.WLAccount) window.WLAccount.changed();
   }
   var state = loadState();
 
@@ -6699,6 +6725,66 @@ window.whistleIqSaveFile = function(filename, data){
   confirmCancelBtn.addEventListener("click", hideConfirm);
 
   /* ---------- boot ---------- */
+  /* Accounts (account.js): sign-in state, progress sync, and the account card.
+     All of it stays hidden unless account-config.json names a server. */
+  function redrawProgress(){
+    renderStatRow(); renderHome(); renderCatChips(); renderQueueNote();
+    if(!pageEls.learn.hidden && !pageStudyEl.hidden) renderReviewList();
+    if(!pageEls.scenarios.hidden) renderPlays();
+  }
+  function initAccount(){
+    var A = window.WLAccount;
+    if(!A) return;
+    var $id = function(x){ return document.getElementById(x); };
+    function draw(info, msg){
+      Array.prototype.forEach.call(document.querySelectorAll("[data-acct-out]"), function(e){ e.hidden = !!info; });
+      $id("acctIn").hidden = !info;
+      $id("welcomeDismissBtn").className = info ? "btn-primary" : "btn-secondary";
+      $id("welcomeDismissBtn").textContent = info ? "Let\u2019s get started" : "Skip for now";
+      $id("dataWhere").textContent = info ? "Your progress is saved to your account and on this device." : "Your progress and missed-questions bank are saved in this browser only.";
+      $id("acctTitle").textContent = info ? "Hi, " + info.user.first : "Your account";
+      if(info){
+        $id("acctEmail").textContent = info.user.email;
+        $id("acctWeekly").checked = info.user.weekly;
+        $id("acctSynced").textContent = info.dirty ? "Saving your latest progress\u2026" : "Progress saved to your account.";
+      }
+      if(msg !== undefined){ $id("acctNote").textContent = msg; $id("acctNote").hidden = !msg; }
+    }
+    A.attach({
+      get:function(){ return state; },
+      set:function(p){
+        var seen = state.seenWelcome;
+        state = normalizeState(JSON.parse(JSON.stringify(p)));
+        state.seenWelcome = state.seenWelcome || seen;
+        try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){ /* ignore */ }
+        redrawProgress();
+      }
+    }).then(function(on){
+      if(!on) return;
+      $id("acctPanel").hidden = false;
+      A.listen(function(info, msg){ draw(info, msg || undefined); });
+      draw(A.info());
+      if(A.user() && !welcomeOverlayEl.hidden){ welcomeOverlayEl.hidden = true; state.seenWelcome = true; saveState(); }
+      $id("acctWeekly").addEventListener("change", function(){
+        var want = this.checked;
+        A.update({weekly:want}).then(function(ok){ draw(A.info(), ok ? (want ? "You're on the list." : "Turned off. No play of the week emails.") : "Couldn't save that. Check your connection and try again."); });
+      });
+      $id("acctOutBtn").addEventListener("click", function(){
+        showConfirm({title:"Sign out?", body:"Your progress stays in your account and is cleared from this device. Sign in again to get it back.", okLabel:"Sign out", onConfirm:function(){
+          A.signOut().then(function(ok){
+            if(!ok){ draw(A.info(), "Couldn't save your latest progress, so you're still signed in. Check your connection and try again."); return; }
+            state = normalizeState({seenWelcome:true}); saveState(); redrawProgress(); draw(null, "Signed out.");
+          });
+        }});
+      });
+      $id("acctDeleteBtn").addEventListener("click", function(){
+        showConfirm({title:"Delete your account?", body:"This permanently deletes your sign-up details and saved progress from WhistleLogic's server. Progress on this device stays. It can't be undone.", okLabel:"Delete account", onConfirm:function(){
+          A.remove().then(function(ok){ draw(A.info(), ok ? "Your account is deleted." : "Couldn't delete it. Check your connection and try again."); });
+        }});
+      });
+    });
+  }
+
   function boot(data){
     if(data && typeof data === "object"){
       // hydrate from hot snapshot if it looks like our state shape
@@ -6718,6 +6804,7 @@ window.whistleIqSaveFile = function(filename, data){
     if(buildTagEl) buildTagEl.textContent = "Build v" + APP_VERSION;
     var aboutStatsLineEl = document.getElementById("aboutStatsLine");
     initReminders();
+    initAccount();
     if(aboutStatsLineEl){
       aboutStatsLineEl.textContent = "This trainer currently covers " + Q.length + " questions across all 10 NFHS rule chapters, built and cited directly from the NFHS rule book.";
     }
