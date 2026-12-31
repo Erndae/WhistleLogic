@@ -1957,6 +1957,12 @@
       </div>
       <button class="btn-link" id="homeResetBtn">Reset my stats &amp; missed-questions bank</button>
     </section>
+    <section class="panel" id="statsPanel" hidden>
+      <h2>Anonymous visit count</h2>
+      <p class="hint" style="margin:0 0 14px;">Once a day, WhistleLogic can tell its own small counter that a device opened the app, so the people who run it can see roughly how many people use it. It sends a random code your device made up, the date, and whether you opened the installed app. No name, email, location, or quiz data.</p>
+      <label class="rem-check"><input type="checkbox" id="statsToggle" checked><span>Count this device in the anonymous daily total</span></label>
+      <p class="hint reminders-note" id="statsNote" role="status" aria-live="polite" hidden></p>
+    </section>
   </div>
 
   </main>
@@ -2013,7 +2019,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "173";
+  var APP_VERSION = "174";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -6547,6 +6553,67 @@ window.whistleIqSaveFile = function(filename, data){
     remSyncTimer = setTimeout(function(){ syncReminderActivity(true); }, 1500);
   }
 
+  /* ---------- anonymous visit count ----------
+     One tiny message per device per day to the same server that sends
+     reminders (only when push-config.json names one): a random code the
+     device made up, its local date, and whether it's the installed app.
+     Nothing else. Off if the person turns it off here, or if their browser
+     says Do Not Track / Global Privacy Control. */
+  var STATS_KEY = "whistleLogicStats";
+  function statsLoad(){
+    try{ var v = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); if(v && typeof v === "object") return { id:String(v.id || ""), off:!!v.off, last:String(v.last || "") }; }catch(e){ /* ignore */ }
+    return { id:"", off:false, last:"" };
+  }
+  function statsSave(v){ try{ localStorage.setItem(STATS_KEY, JSON.stringify(v)); }catch(e){ /* ignore */ } }
+  function statsNewId(){
+    if(!window.crypto || !crypto.getRandomValues) return "";
+    var a = new Uint8Array(16); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  function statsPrivacySignal(){ return navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true; }
+  function statsPing(){
+    if(!remCfg || statsPrivacySignal()) return;
+    var st = statsLoad(); if(st.off) return;
+    var today = localDateStr(new Date());
+    if(st.last === today) return;
+    if(!st.id){ st.id = statsNewId(); if(!st.id) return; statsSave(st); }
+    var installed = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    try{
+      fetch(remCfg.apiUrl.replace(/\/+$/, "") + "/visit", {
+        method:"POST", headers:{ "Content-Type":"application/json" }, keepalive:true,
+        body: JSON.stringify({ d:st.id, day:today, i: installed ? 1 : 0 })
+      }).then(function(r){
+        if(!r.ok) return;
+        var cur = statsLoad(); if(cur.off) return;
+        cur.last = today; statsSave(cur);
+      }).catch(function(){ /* offline or no server: try again next time */ });
+    }catch(e){ /* ignore */ }
+  }
+  function statsInit(){
+    var panel = document.getElementById("statsPanel"), box = document.getElementById("statsToggle"), note = document.getElementById("statsNote");
+    if(panel && box){
+      panel.hidden = false;
+      var st = statsLoad();
+      if(statsPrivacySignal()){
+        box.checked = false; box.disabled = true;
+        note.textContent = "Your browser is asking sites not to track you, so nothing is counted."; note.hidden = false;
+      } else {
+        box.checked = !st.off;
+        box.addEventListener("change", function(){
+          var cur = statsLoad();
+          cur.off = !box.checked;
+          if(cur.off){ cur.id = ""; cur.last = ""; }
+          statsSave(cur);
+          note.textContent = cur.off ? "Turned off. This device won't be counted." : "Turned on. This device will be counted once a day.";
+          note.hidden = false;
+          if(!cur.off) statsPing();
+        });
+      }
+    }
+    statsPing();
+    document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") statsPing(); });
+  }
+
   function initReminders(){
     if(!remEls.panel || !/^https?:$/.test(location.protocol)) return;
     fetch("push-config.json", { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(cfg){
@@ -6554,6 +6621,7 @@ window.whistleIqSaveFile = function(filename, data){
       if(!/^https:\/\//.test(cfg.apiUrl) && !/^http:\/\/localhost[:/]/.test(cfg.apiUrl)) return;
       if(cfg.vapidPublicKey.length < 80) return;
       remCfg = cfg;
+      statsInit();
       remEls.enableBtn.addEventListener("click", function(){ enableReminders(); });
       [remEls.daily, remEls.dailyTime, remEls.streak, remEls.weekly, remEls.weeklyDay].forEach(function(el){ el.addEventListener("change", prefsChanged); });
       remEls.testBtn.addEventListener("click", sendTestReminder);
