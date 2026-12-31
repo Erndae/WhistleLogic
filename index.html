@@ -815,18 +815,6 @@
   .badge-row-name{ font-weight:600; font-size:.9rem; }
   .badge-row-desc{ font-size:.8rem; color:var(--ink-dim); margin-top:2px; line-height:1.4; }
 
-  .timer-wrap{
-    display:flex; align-items:center; gap:10px; margin:10px 0 4px;
-  }
-  .timer-track{
-    flex:1; height:6px; border-radius:99px; background:var(--surface-raised);
-    border:1px solid var(--line); overflow:hidden;
-  }
-  .timer-fill{ height:100%; width:100%; background:var(--accent); border-radius:99px; }
-  .timer-num{ font-size:.82rem; font-weight:600; color:var(--ink-dim); width:34px; text-align:right; flex:none; }
-  .timer-wrap.low .timer-fill{ background:var(--bad); }
-  .timer-wrap.low .timer-num{ color:var(--bad); }
-  .timesup-note{ color:var(--bad); font-weight:600; font-size:.85rem; margin:2px 0 10px; }
 
   /* opening splash -- shown for a moment every time the app launches, then
      fades out on its own once the app has booted. Sits above everything
@@ -1677,14 +1665,6 @@
         <button data-len="all" aria-pressed="false">All</button>
       </div>
 
-      <div class="field-label">Timed mode</div>
-      <div class="seg" id="timedSeg">
-        <button data-timed="0" aria-pressed="true">Off</button>
-        <button data-timed="20" aria-pressed="false">20s</button>
-        <button data-timed="30" aria-pressed="false">30s</button>
-        <button data-timed="45" aria-pressed="false">45s</button>
-      </div>
-
       <div class="queue-note" id="queueNote" hidden>
         <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5v4l2.6 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         <span id="queueNoteText"></span>
@@ -1700,10 +1680,6 @@
         <span class="quiz-count num" id="quizCount">Question 1 of 10</span>
         <span class="cat-tag" id="quizCat">Violations</span>
       </div>
-      <div class="timer-wrap" id="timerWrap" hidden>
-        <div class="timer-track"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
-        <span class="timer-num num" id="timerNum">20s</span>
-      </div>
       <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
       <div class="multi-hint" id="multiHint" hidden>Select all that apply</div>
       <div class="question-text" id="questionText"></div>
@@ -1717,7 +1693,6 @@
       <div id="quizCourtHost" class="cdb-root" hidden></div>
       <div id="quizPlayHost" hidden></div>
       <button class="btn-primary" id="submitMultiBtn" hidden>Submit answer</button>
-      <div class="timesup-note" id="timesUpNote" hidden>&#9201; Time&rsquo;s up!</div>
       <div class="explain" id="explainBox" hidden><b>Ruling</b><span id="explainText"></span><div class="cite" id="explainCite"></div></div>
       <button class="btn-primary" id="nextBtn" hidden>Next question</button>
       <span class="q-id-tag" id="quizIdTag"></span>
@@ -2272,7 +2247,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "184";
+  var APP_VERSION = "185";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -3286,10 +3261,7 @@ window.whistleIqSaveFile = function(filename, data){
     s.overrides = (s.overrides && typeof s.overrides === "object") ? s.overrides : {};
     s.randomize = (typeof s.randomize === "boolean") ? s.randomize : true;
     s.seenWelcome = (typeof s.seenWelcome === "boolean") ? s.seenWelcome : false;
-    // 10s was removed as a timed-mode option (too fast to read a question) --
-    // anyone with it saved from before falls back to Off, not just anyone
-    // picking fresh, so the too-fast option can't linger in effect.
-    s.timedSeconds = ([20,30,45].indexOf(s.timedSeconds) !== -1) ? s.timedSeconds : 0;
+    delete s.timedSeconds; // timed mode was removed in v185
     s.badges = (s.badges && typeof s.badges === "object") ? s.badges : {};
     // First-Year Crash Course (Learn > First Year): which of the 5 days are
     // marked done, the pregame-checklist ticks, best quiz % per day, and a
@@ -3607,22 +3579,6 @@ window.whistleIqSaveFile = function(filename, data){
     });
   });
 
-  var timedSegEl = document.getElementById("timedSeg");
-  function syncTimedSeg(){
-    Array.prototype.forEach.call(timedSegEl.querySelectorAll("button"), function(b){
-      var val = parseInt(b.getAttribute("data-timed"), 10);
-      b.setAttribute("aria-pressed", val === (state.timedSeconds||0) ? "true" : "false");
-    });
-  }
-  syncTimedSeg();
-  timedSegEl.addEventListener("click", function(e){
-    var btn = e.target.closest("button");
-    if(!btn) return;
-    state.timedSeconds = parseInt(btn.getAttribute("data-timed"), 10);
-    saveState();
-    syncTimedSeg();
-  });
-
   var queueNoteEl = document.getElementById("queueNote");
   var queueNoteTextEl = document.getElementById("queueNoteText");
   function renderQueueNote(){
@@ -3680,7 +3636,6 @@ window.whistleIqSaveFile = function(filename, data){
     pageStudyEl.hidden = (name !== "study");
     pageTestEl.hidden = (name !== "test");
     if(name === "study"){
-      clearQuizTimer();
       renderReviewList();
     } else if(!menuView.hidden){
       renderCatChips(); renderQueueNote();
@@ -3702,7 +3657,6 @@ window.whistleIqSaveFile = function(filename, data){
   var learnSubView = "rules";
   function showLearnSub(name){
     learnSubView = name;
-    if(name !== "rules") clearQuizTimer();
     Array.prototype.forEach.call(learnSubNavEl.querySelectorAll("button"), function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-lsub")===name ? "true" : "false");
     });
@@ -3925,7 +3879,6 @@ window.whistleIqSaveFile = function(filename, data){
     var d = FY_DAYS.filter(function(x){ return x.n === n; })[0];
     if(!d) return;
     var go = function(){
-      clearQuizTimer();
       showPage("learn", "test");
       startQuiz({mode:"fy", cats:{}, secs:fyDaySecs(d)}, "10");
       quiz.fyDay = n;
@@ -4060,7 +4013,6 @@ window.whistleIqSaveFile = function(filename, data){
   function showPage(name, sub, opts){
     opts = opts || {};
     if(!pageEls[name]) name = "home";
-    if(name !== "learn") clearQuizTimer();
     // Navigating away from Learn while Home's chrome-free quick test is up
     // always drops the chrome-free styling (home-quiz-mode) so Learn looks
     // normal again. But it only forces the Test tab back to its ordinary
@@ -4970,8 +4922,8 @@ window.whistleIqSaveFile = function(filename, data){
   }
 
   /* ---------- Officials Manual page ---------- */
-  // A deliberately smaller, self-contained quiz engine: no multi-select, no
-  // timed mode, no badges for v1. Kept fully separate from the Rules Test
+  // A deliberately smaller, self-contained quiz engine: no multi-select,
+  // no badges for v1. Kept fully separate from the Rules Test
   // engine above (own DOM ids, own state fields) so nothing here can corrupt
   // Rules progress or vice versa.
   var manualIntroViewEl = document.getElementById("manualIntroView");
@@ -5837,85 +5789,6 @@ window.whistleIqSaveFile = function(filename, data){
   var nextBtnEl = document.getElementById("nextBtn");
   var multiHintEl = document.getElementById("multiHint");
   var submitMultiBtnEl = document.getElementById("submitMultiBtn");
-  var timerWrapEl = document.getElementById("timerWrap");
-  var timerFillEl = document.getElementById("timerFill");
-  var timerNumEl = document.getElementById("timerNum");
-  var timesUpNoteEl = document.getElementById("timesUpNote");
-
-  /* ---------- timed-mode countdown ---------- */
-  var quizTimerId = null;
-  var quizTimeLeft = 0;
-
-  function clearQuizTimer(){
-    if(quizTimerId !== null){ clearInterval(quizTimerId); quizTimerId = null; }
-  }
-
-  function updateTimerNum(){
-    timerNumEl.textContent = quizTimeLeft + "s";
-    timerWrapEl.classList.toggle("low", quizTimeLeft <= Math.min(5, state.timedSeconds || 1));
-  }
-
-  function startQuizTimer(){
-    clearQuizTimer();
-    if(!state.timedSeconds){ timerWrapEl.hidden = true; return; }
-    timerWrapEl.hidden = false;
-    quizTimeLeft = state.timedSeconds;
-    updateTimerNum();
-
-    // Drive the visual bar with a single continuous CSS transition spanning the
-    // *entire* countdown, rather than snapping its width once per second (each
-    // snap carrying its own 1s transition). The old per-tick approach could let
-    // the bar's transition still be animating -- looking visually "not empty
-    // yet" -- at the exact instant the 1-second JS tick decided time was up, so
-    // the answer appeared to reveal before the bar had actually drained. A single
-    // width:100%->0% transition timed to match state.timedSeconds exactly keeps
-    // the bar and the real deadline in sync.
-    timerFillEl.style.transition = "none";
-    timerFillEl.style.width = "100%";
-    void timerFillEl.offsetWidth; // force reflow so the "none" transition takes hold first
-    timerFillEl.style.transition = "width " + state.timedSeconds + "s linear";
-    requestAnimationFrame(function(){
-      timerFillEl.style.width = "0%";
-    });
-
-    quizTimerId = setInterval(function(){
-      quizTimeLeft--;
-      if(quizTimeLeft <= 0){
-        quizTimeLeft = 0;
-        updateTimerNum();
-        clearQuizTimer();
-        timeExpired();
-      } else {
-        updateTimerNum();
-      }
-    }, 1000);
-  }
-
-  function timeExpired(){
-    var q = quiz.questions[quiz.idx];
-    var allBtns = optionsWrapEl.querySelectorAll(".opt");
-    Array.prototype.forEach.call(allBtns, function(b){ b.disabled = true; });
-    timesUpNoteEl.hidden = false;
-    if(quiz.isMulti){
-      quiz.optOrder.forEach(function(origIdx, pos){
-        var b = allBtns[pos];
-        var wasSelected = quiz.selected.indexOf(origIdx) !== -1;
-        if(isCorrectIdx(q, origIdx)){ b.classList.add("correct"); markOptionResult(b, "correct"); b.classList.remove("selected"); }
-        else if(wasSelected){ b.classList.add("incorrect"); markOptionResult(b, "incorrect"); b.classList.remove("selected"); }
-        else { b.classList.add("dim"); }
-      });
-      submitMultiBtnEl.hidden = true;
-      finishAnswer(q, false, quiz.selected.slice());
-    } else {
-      quiz.optOrder.forEach(function(origIdx, pos){
-        var b = allBtns[pos];
-        if(isCorrectIdx(q, origIdx)){ b.classList.add("correct"); markOptionResult(b, "correct"); }
-        else { b.classList.add("dim"); }
-      });
-      finishAnswer(q, false, null);
-    }
-  }
-
   function renderQuestion(){
     var q = quiz.questions[quiz.idx];
     var courtQ = isCourtQuizQ(q);
@@ -5928,7 +5801,6 @@ window.whistleIqSaveFile = function(filename, data){
     progressFillEl.style.width = Math.round(100*quiz.idx/quiz.questions.length) + "%";
     questionTextEl.textContent = q.q;
     explainBoxEl.hidden = true;
-    timesUpNoteEl.hidden = true;
     nextBtnEl.hidden = true;
     multiHintEl.hidden = !multi;
     submitMultiBtnEl.hidden = !multi;
@@ -5945,8 +5817,6 @@ window.whistleIqSaveFile = function(filename, data){
       optionsWrapEl.hidden = true;
       optionsWrapEl.innerHTML = "";
       quizCourtHostEl.hidden = false;
-      timerWrapEl.hidden = true;
-      clearQuizTimer();
       window.dqLoadForQuiz(quizCourtHostEl, q, function(correct, detail){
         finishAnswer(q, correct, detail);
         // The widget's own dq-result already shows the explanation and
@@ -5968,8 +5838,6 @@ window.whistleIqSaveFile = function(filename, data){
       optionsWrapEl.hidden = true;
       optionsWrapEl.innerHTML = "";
       quizCourtHostEl.hidden = true;
-      timerWrapEl.hidden = true;
-      clearQuizTimer();
       quizPlayHostEl.hidden = false;
       quizPlayer = window.WLPlayer.mount(quizPlayHostEl, q, {
         cite:function(ref){ return citeHtml(ref, false); },
@@ -6010,11 +5878,9 @@ window.whistleIqSaveFile = function(filename, data){
       optionsWrapEl.appendChild(btn);
     });
 
-    startQuizTimer();
   }
 
   function finishAnswer(q, correct, chosenRepresentation){
-    clearQuizTimer();
     explainTextEl.textContent = q.ex;
     document.getElementById("explainCite").innerHTML = citeHtml(q.ref);
     explainBoxEl.hidden = false;
@@ -6156,7 +6022,7 @@ window.whistleIqSaveFile = function(filename, data){
           if(Array.isArray(m.chosen)){
             yourAnswerText = m.chosen.length ? m.chosen.map(function(i){return m.q.opts[i];}).join("; ") : "(nothing selected)";
           } else if(m.chosen === null || m.chosen === undefined){
-            yourAnswerText = "(no answer — time expired)";
+            yourAnswerText = "(no answer)";
           } else {
             yourAnswerText = m.q.opts[m.chosen];
           }
@@ -6221,7 +6087,6 @@ window.whistleIqSaveFile = function(filename, data){
   // stratified, freshly-reshuffled draw rather than falling back to a flat
   // draw from the whole combined bank.
   function goToAllTest(len){
-    clearQuizTimer();
     showPage("learn", "test");
     startQuiz({mode:"home15", cats:{}}, String(len || 15));
   }
@@ -6234,7 +6099,6 @@ window.whistleIqSaveFile = function(filename, data){
   function goToMissedTest(){
     catMode = "missed";
     selectedCats = {};
-    clearQuizTimer();
     quizView.hidden = true;
     resultsView.hidden = true;
     menuView.hidden = false;
@@ -6249,7 +6113,6 @@ window.whistleIqSaveFile = function(filename, data){
   function goToScenarioTest(){
     catMode = "custom";
     selectedCats = {scenario: true};
-    clearQuizTimer();
     quizView.hidden = true;
     resultsView.hidden = true;
     menuView.hidden = false;
@@ -6535,7 +6398,7 @@ window.whistleIqSaveFile = function(filename, data){
   var NAV_INDEX = [
     {label:"Home", hint:"", kw:"home dashboard start", go:function(){ showPage("home"); }},
     {label:"Rules — Study", hint:"Learn > Rules", kw:"rules study rulebook chapters read", go:function(){ showPage("learn"); showLearnSub("rules"); showRulesSub("study"); }},
-    {label:"Rules — Test", hint:"Learn > Rules", kw:"rules test quiz practice timed mode", go:function(){ showPage("learn"); showLearnSub("rules"); showRulesSub("test"); }},
+    {label:"Rules — Test", hint:"Learn > Rules", kw:"rules test quiz practice", go:function(){ showPage("learn"); showLearnSub("rules"); showRulesSub("test"); }},
     {label:"Officials Manual — Study", hint:"Learn > Manual > Part 1", kw:"manual study officiating principles read part 1", go:function(){ showPage("learn"); showLearnSub("manual"); showManualSub("study"); }},
     {label:"Terminology", hint:"Learn > Manual > Part 2", kw:"terminology definitions glossary manual mechanics terms part 2", go:function(){ showPage("learn"); showLearnSub("manual"); showManualSub("terminology"); }},
     {label:"Officials Manual — Test", hint:"Learn > Manual", kw:"manual test quiz", go:function(){ showPage("learn"); showLearnSub("manual"); showManualSub("test"); }},
@@ -6714,7 +6577,7 @@ window.whistleIqSaveFile = function(filename, data){
     var t = e.target.closest("[data-chapter-test]");
     if(t){
       var key = t.getAttribute("data-chapter-test"), cats = {}; cats[key] = true;
-      var go = function(){ clearQuizTimer(); showPage("learn", "test"); startQuiz({mode:"custom", cats:cats}, "10"); window.scrollTo(0, 0); };
+      var go = function(){ showPage("learn", "test"); startQuiz({mode:"custom", cats:cats}, "10"); window.scrollTo(0, 0); };
       if(quiz && !quizView.hidden) showConfirm({title:"Start a new quiz?", body:"A quiz is already in progress. Starting this one will end it.", okLabel:"Start quiz", onConfirm:go});
       else go();
       return;
