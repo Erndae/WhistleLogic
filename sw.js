@@ -4,6 +4,7 @@ var CACHE_NAME = 'whistlelogic-v175';
 var APP_SHELL = [
   './',
   './index.html',
+  './plays.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

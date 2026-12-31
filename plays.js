@@ -1,0 +1,384 @@
+/* WhistleLogic -- make-the-call plays: the play data and the play engine.
+   Loaded before the main app script, which folds WL_PLAYS into the question
+   bank (cat "play") and mounts WLPlayer on the Scenarios page and in tests.
+
+   Coordinates are the app's court units: sidelines x 10 and 290, division
+   line y 10, end line y 370, basket 150,350. Lead/Trail spots are the same
+   2-person starting spots the Court tab uses.
+
+   moves  {player: [[ms, x, y], ...]}  dots glide between their listed points
+   ball   [[ms, "A1"] | [ms, x, y], ...] held by a player, or loose at a point
+   air    {player: [[ms, 0..1], ...]}  how far off the floor (dot grows + shadow)
+   steps  [[ms, text], ...]  still frames, captioned in half-speed + step mode
+   view   top-left corner of the part of the court shown                      */
+(function(){
+"use strict";
+
+var PLAYS = [
+  {
+    id:5001, type:"play", cat:"play", title:"Drive to the rim", view:[-8,92],
+    ref:"Rule 4-23", refs:["Rule 4-7","Rule 4-19"], signal:36, signalName:"Player / team control foul",
+    set:"2-person crew. A1 has the ball up top.",
+    saw:"A1 and B2 collide, chest to chest.",
+    q:"A1 drives from the top of the key. B2 slides over, gets both feet down facing A1, and is there before A1 arrives. A1 runs into B2's chest. What's your call?",
+    opts:["Blocking foul on B2","Charging foul on A1","No call"], a:1,
+    ex:"B2 beat A1 to the spot, with both feet on the floor and torso facing A1, so B2 had legal guarding position. A player with the ball has to stop or go around a defender who is already there. A1 had the ball, so it's a player-control foul: no free throws.",
+    who:"L", cover:"Lead, looking into the lane from the end line.",
+    freeze:2500, at:[172,279],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A1:[[0,150,150],[350,150,150],[700,140,157],[1350,180,214],[2500,176,268]],
+      B1:[[0,150,180],[450,150,180],[750,130,190],[1050,134,202],[1400,152,212],[2500,150,246]],
+      B2:[[0,190,326],[900,190,326],[1650,168,291],[2500,168,291]],
+      A5:[[0,216,322],[1200,216,322],[2500,222,314]],
+      A2:[[0,46,222],[2500,42,232]], B3:[[0,73,232],[2500,76,250]],
+      A3:[[0,264,212],[2500,266,206]], B5:[[0,238,226],[2500,234,236]],
+      A4:[[0,38,335]], B4:[[0,66,330],[1200,66,330],[2500,80,326]]
+    },
+    ball:[[0,"A1"]], air:{},
+    steps:[[0,"A1 has it up top. B2 is guarding on the block."],[1050,"A1 beats B1. B2 starts to slide."],[1700,"B2 is there: feet down, facing A1. A1 still has room."],[2500,"A1 runs into B2's chest."]]
+  },
+  {
+    id:5002, type:"play", cat:"play", title:"Layup traffic", view:[-8,92],
+    ref:"Rule 4-23", refs:["Rule 4-1","Rule 4-7"], signal:34, signalName:"Blocking",
+    set:"2-person crew. A1 has the ball on the wing.",
+    saw:"The shot is away. A1 comes down on B2.",
+    q:"A1 drives and jumps for a layup. After A1 has left the floor, B2 slides underneath. A1 releases the shot and lands on B2. What's your call?",
+    opts:["Blocking foul on B2","Charging foul on A1","No call"], a:0,
+    ex:"To take contact from a player who is in the air, the defender has to be in legal position before that player leaves the floor. B2 got there late, so the contact is on B2. A1 is still an airborne shooter: two free throws if the shot misses, or the basket and one if it goes in.",
+    who:"L", cover:"Lead. The drive comes down Lead's side to the basket.",
+    freeze:2750, at:[161,325],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A1:[[0,248,190],[350,248,190],[800,244,206],[1450,212,272],[1900,192,302],[2750,172,325]],
+      B1:[[0,224,206],[450,224,206],[900,217,208],[1450,194,252],[1900,196,274],[2750,196,302]],
+      B2:[[0,116,316],[2050,116,316],[2600,149,325],[2750,149,325]],
+      A5:[[0,88,324],[2750,84,316]],
+      A2:[[0,140,160],[2750,146,168]], B3:[[0,144,190],[2750,150,208]],
+      A3:[[0,45,222],[2750,42,226]], B4:[[0,72,232],[2750,78,248]],
+      A4:[[0,34,340]], B5:[[0,61,336]]
+    },
+    ball:[[0,"A1"],[2250,"A1"],[2700,150,347],[2750,150,346]],
+    air:{A1:[[1900,0],[2300,1],[2750,.25]]},
+    steps:[[0,"A1 has it on the wing. B2 is away from the ball."],[1880,"A1 is about to leave the floor. B2 hasn't moved."],[2300,"A1 is in the air. B2 is still sliding under."],[2750,"A1 lands on B2."]]
+  },
+  {
+    id:5003, type:"play", cat:"play", title:"Loose ball at the line", view:[-8,-86],
+    ref:"Rule 9-9", refs:["Rule 4-4"], signal:0,
+    set:"2-person crew. Team A has the ball in its frontcourt, below the line.",
+    saw:"A2 is the first to touch it in the backcourt.",
+    q:"Team A has team control in its frontcourt. A1 passes toward A2, but B1 tips the ball and it rolls into Team A's backcourt. A2 runs back and is the first to pick it up. What's your call?",
+    opts:["Backcourt violation on Team A","Legal, play on","Held ball"], a:1,
+    ex:"For a backcourt violation, Team A has to be the last to touch the ball in the frontcourt before it goes back. B1's tip was the last touch, so either team may go get it. A2 can pick it up and play on.",
+    who:"T", cover:"Trail, who has the division line.",
+    freeze:2350, at:[206,-40],
+    officials:{T:[275,120]},
+    moves:{
+      A1:[[0,66,96],[2350,76,84]],
+      B1:[[0,94,112],[550,94,112],[950,132,88],[2350,162,34]],
+      A2:[[0,226,72],[950,222,66],[2200,212,-28],[2350,210,-32]],
+      B2:[[0,224,102],[950,224,96],[2350,226,8]],
+      A3:[[0,52,184]], B3:[[0,80,190]], A4:[[0,196,184]], B4:[[0,192,156],[950,192,156],[2350,186,112]]
+    },
+    ball:[[0,"A1"],[600,"A1"],[960,143,80],[2200,204,-44],[2350,204,-44]], air:{},
+    steps:[[0,"Team A has control in the frontcourt."],[960,"B1 gets a hand on the pass."],[1650,"The ball rolls over the division line."],[2350,"A2 is first to it in the backcourt."]]
+  },
+  {
+    id:5004, type:"play", cat:"play", title:"Swing around the top", view:[-8,92],
+    ref:"Rule 9-7", refs:[], signal:26, signalName:"Three-second violation",
+    set:"2-person crew. Watch the whole floor, not just the ball.",
+    saw:"A1 has the ball back up top.",
+    q:"Team A swings the ball around the top of the arc for more than four seconds. The whole time, A4 stands still inside the free-throw lane, not shooting and not moving out. What's your call?",
+    opts:["Three-second violation on A4","No call, A4 never touched the ball","Technical foul on A4"], a:0,
+    ex:"An offensive player can't stay in the lane more than three seconds while that player's team controls the ball in the frontcourt. Touching the ball has nothing to do with it. Team B gets a throw-in at the spot nearest the violation.",
+    who:"L", cover:"Lead most likely has this one: the ball stays above the free-throw line extended while A4 is in the lane.",
+    freeze:4900, at:[172,262], count:["A4",500],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A1:[[0,150,152],[4900,150,156]], B1:[[0,150,181],[900,132,186],[2300,150,181],[3500,168,186],[4900,150,184]],
+      A2:[[0,56,180],[4900,54,186]], B2:[[0,82,194],[900,78,200],[4900,84,198]],
+      A3:[[0,246,184],[4900,248,180]], B3:[[0,220,198],[3400,224,202],[4900,218,196]],
+      A4:[[0,206,258],[500,172,262],[4900,172,262]], B5:[[0,180,290],[500,154,284],[4900,154,284]],
+      A5:[[0,40,328],[4900,44,322]], B4:[[0,68,322],[4900,72,314]]
+    },
+    ball:[[0,"A1"],[600,"A1"],[1000,"A2"],[1900,"A2"],[2300,"A1"],[3000,"A1"],[3400,"A3"],[4200,"A3"],[4600,"A1"]], air:{},
+    steps:[[0,"A1 has it up top. A4 steps into the lane."],[1500,"A2 has the ball. A4 is in the lane."],[2600,"Back to A1. A4 hasn't moved."],[3800,"A3 has it. A4 is still in the lane."],[4900,"More than four seconds in the lane."]]
+  },
+  {
+    id:5005, type:"play", cat:"play", title:"Meeting at the rim", view:[-8,92],
+    ref:"Rule 4-45", refs:["Rule 4-27"], signal:0,
+    set:"2-person crew. A1 has the ball on the left wing.",
+    saw:"A1's arm brushed B2's raised arm, above B2's head.",
+    q:"B2 is set in front of the basket. A1 drives and jumps to shoot. B2 jumps straight up with arms raised, without moving toward A1. A1's arm brushes B2's arm above B2's head. What's your call?",
+    opts:["Shooting foul on B2","No call","Charging foul on A1"], a:1,
+    ex:"B2 is entitled to the space straight above their own body. B2 went straight up and stayed there, and the contact came from A1's movement, so B2 didn't foul. The brush didn't move B2 off the spot, so it's incidental. Play on.",
+    who:"L", cover:"Lead, watching the defender's body all the way up.",
+    freeze:2400, at:[148,293],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A1:[[0,92,172],[350,92,172],[750,96,186],[1350,126,236],[1850,138,264],[2400,146,281]],
+      B1:[[0,108,197],[450,108,197],[800,126,194],[1350,158,220],[2400,182,256]],
+      B2:[[0,150,306]],
+      A5:[[0,208,322],[2400,204,312]],
+      A2:[[0,178,160],[2400,184,168]], B3:[[0,176,189],[2400,178,204]],
+      A3:[[0,264,212]], B4:[[0,238,226],[2400,232,236]],
+      A4:[[0,38,335]], B5:[[0,66,328],[2400,78,322]]
+    },
+    ball:[[0,"A1"]],
+    air:{A1:[[1850,0],[2300,1],[2400,1]], B2:[[1950,0],[2350,1],[2400,1]]}, arms:["B2"],
+    steps:[[0,"B2 is already set in front of the basket."],[1850,"A1 goes up. B2 is on the same spot."],[2150,"B2 goes straight up, arms raised."],[2400,"The arms brush. B2 never moved forward."]]
+  }
+];
+
+/* ---------- drawing ---------- */
+var NS = "http://www.w3.org/2000/svg", W = 316, H = 292, uid = 0;
+function el(n, a, p){ var e = document.createElementNS(NS, n); for(var k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function court(svg, view, id){
+  var d = el("defs", {}, svg);
+  var pat = el("pattern", {id:id+"w", width:28, height:140, patternUnits:"userSpaceOnUse"}, d);
+  el("rect", {width:28, height:140, fill:"#DDA868"}, pat);
+  el("rect", {x:7, width:7, height:140, fill:"#D7A05E"}, pat);
+  el("rect", {x:21, width:7, height:140, fill:"#E2B075"}, pat);
+  el("path", {d:"M0 0V140M7 0V140M14 0V140M21 0V140M0 30H7M7 95H14M14 55H21M21 120H28", stroke:"#A8733A", "stroke-width":.5, opacity:.55, fill:"none"}, pat);
+  var glow = el("radialGradient", {id:id+"g", cx:"50%", cy:"42%", r:"75%"}, d);
+  el("stop", {offset:"0%", "stop-color":"#fff", "stop-opacity":.2}, glow);
+  el("stop", {offset:"60%", "stop-color":"#fff", "stop-opacity":0}, glow);
+  el("stop", {offset:"100%", "stop-color":"#2A1505", "stop-opacity":.32}, glow);
+  el("rect", {x:view[0], y:view[1], width:W, height:H, fill:"#1F2C34"}, svg);
+  el("rect", {x:10, y:-350, width:280, height:720, fill:"url(#"+id+"w)"}, svg);
+  var g = el("g", {fill:"none", stroke:"#fff", "stroke-width":2.4}, svg);
+  el("rect", {x:110, y:230, width:80, height:140, fill:"#B8480F"}, g);
+  el("circle", {cx:150, cy:10, r:46, fill:"#B8480F"}, g);
+  el("rect", {x:10, y:-350, width:280, height:720}, g);
+  el("path", {d:"M10 10H290", "stroke-width":3.4}, g);
+  el("path", {d:"M34 370V306A116 116 0 0 1 266 306V370"}, g);
+  el("path", {d:"M110 230A40 40 0 0 1 190 230"}, g);
+  el("path", {d:"M110 230A40 40 0 0 0 190 230", "stroke-dasharray":"6 5", opacity:.75}, g);
+  el("path", {d:"M10 145H28M290 145H272"}, g);
+  el("rect", {x:view[0], y:view[1], width:W, height:H, fill:"url(#"+id+"g)"}, svg);
+  if(view[1] < 0){
+    [["BACKCOURT",0],["FRONTCOURT",27]].forEach(function(t){
+      el("text", {x:20, y:t[1], fill:"#5B3410", "font-size":11, "font-weight":700, "letter-spacing":1, "font-family":"Oswald,sans-serif"}, svg).textContent = t[0];
+    });
+  }
+  el("path", {d:"M130 362H170", stroke:"#fff", "stroke-width":4, "stroke-linecap":"round"}, svg);
+  el("circle", {cx:150, cy:350, r:8.5, fill:"none", stroke:"#F4581C", "stroke-width":3}, svg);
+}
+function ballMark(p){
+  var b = el("g", {}, p);
+  el("circle", {r:6.4, fill:"#F58A2C", stroke:"#2A1505", "stroke-width":1.5}, b);
+  el("path", {d:"M-6 0H6M0 -6V6", stroke:"#2A1505", "stroke-width":.9}, b);
+  return b;
+}
+function token(name, p){
+  var a = name.charAt(0) === "A", g = el("g", {}, p), t = {g:g};
+  t.sh = el("ellipse", {rx:12, ry:11, fill:"#2A1505", opacity:.35}, g);
+  t.b = el("g", {}, g);
+  t.arms = el("g", {opacity:0}, t.b);
+  el("circle", {cx:-10, cy:-9, r:4.4, fill:"#C9D6DF", stroke:"#14181A", "stroke-width":1.2}, t.arms);
+  el("circle", {cx:10, cy:-9, r:4.4, fill:"#C9D6DF", stroke:"#14181A", "stroke-width":1.2}, t.arms);
+  el("circle", {r:12, fill:a ? "#fff" : "#173A5E", stroke:a ? "#14181A" : "#fff", "stroke-width":1.8}, t.b);
+  el("text", {y:4, "text-anchor":"middle", "font-size":11, "font-weight":700, fill:a ? "#14181A" : "#fff", "font-family":"Oswald,'Arial Narrow',sans-serif"}, t.b).textContent = name;
+  return t;
+}
+function official(k, xy, p, id, focus){
+  var g = el("g", {transform:"translate("+xy[0]+" "+xy[1]+")"}, p);
+  if(focus) el("circle", {r:19, fill:"none", stroke:"#FFE27A", "stroke-width":3, opacity:.95}, g);
+  var c = el("clipPath", {id:id+"c"+k}, g); el("circle", {r:13}, c);
+  el("circle", {r:13, fill:"#fff"}, g);
+  el("path", {d:"M-10 -14V14M-4 -14V14M4 -14V14M10 -14V14", stroke:"#14181A", "stroke-width":3.2, "clip-path":"url(#"+id+"c"+k+")"}, g);
+  el("circle", {r:13, fill:"none", stroke:"#14181A", "stroke-width":2}, g);
+  el("circle", {r:7.6, fill:"#14181A"}, g);
+  el("text", {y:4, "text-anchor":"middle", "font-size":11, "font-weight":700, fill:"#fff", "font-family":"Oswald,'Arial Narrow',sans-serif"}, g).textContent = k;
+}
+/* value of a [[t, ...nums]] track at time t, eased between points */
+function at(track, t){
+  var a = track[0];
+  if(t <= a[0]) return a.slice(1);
+  for(var i = 1; i < track.length; i++){
+    var b = track[i];
+    if(t <= b[0]){
+      var k = (t - a[0]) / (b[0] - a[0]);
+      return a.slice(1).map(function(v, n){ return v + (b[n+1] - v) * k; });
+    }
+    a = b;
+  }
+  return a.slice(1);
+}
+function scene(svg, play, id, withOfficials){
+  svg.setAttribute("viewBox", play.view[0]+" "+play.view[1]+" "+W+" "+H);
+  court(svg, play.view, id);
+  if(withOfficials) Object.keys(play.officials).forEach(function(k){ official(k, play.officials[k], svg, id, k === play.who); });
+  var ring = el("circle", {r:22, fill:"none", stroke:"#FFE27A", "stroke-width":4, opacity:0}, svg);
+  var layer = el("g", {}, svg), tk = {};
+  Object.keys(play.moves).sort(function(a, b){ return (play.air[a]?1:0) - (play.air[b]?1:0); }).forEach(function(n){ tk[n] = token(n, layer); });
+  var ball = ballMark(svg);
+  var count = el("g", {opacity:0}, svg);
+  el("circle", {r:13, fill:"#14181A", stroke:"#FFE27A", "stroke-width":2}, count);
+  var countT = el("text", {y:5, "text-anchor":"middle", "font-size":14, "font-weight":700, fill:"#FFE27A", "font-family":"Oswald,sans-serif"}, count);
+  function hand(n, t){ var p = at(play.moves[n], t), z = play.air[n] ? at(play.air[n], t)[0] : 0; return [p[0]+11+3*z, p[1]-9-9*z]; }
+  function ballAt(t){
+    var B = play.ball, i = 0;
+    while(i < B.length-1 && t >= B[i+1][0]) i++;
+    var a = B[i], b = B[i+1];
+    function pt(k, tt){ return typeof k[1] === "string" ? hand(k[1], tt) : [k[1], k[2]]; }
+    if(!b || (typeof a[1] === "string" && a[1] === b[1])) return pt(a, t);
+    var k = (t - a[0]) / (b[0] - a[0]), p = pt(a, a[0]), q = pt(b, b[0]);
+    return [p[0]+(q[0]-p[0])*k, p[1]+(q[1]-p[1])*k];
+  }
+  return {
+    draw:function(t){
+      Object.keys(tk).forEach(function(n){
+        var p = at(play.moves[n], t), z = play.air[n] ? at(play.air[n], t)[0] : 0, k = tk[n];
+        k.g.setAttribute("transform", "translate("+p[0].toFixed(1)+" "+p[1].toFixed(1)+")");
+        k.sh.setAttribute("transform", "translate("+(1.5+7*z)+" "+(2.5+11*z)+")");
+        k.b.setAttribute("transform", "translate(0 "+(-6*z)+") scale("+(1+.24*z)+")");
+        k.arms.setAttribute("opacity", (play.arms && play.arms.indexOf(n) > -1 && z > .1) ? 1 : 0);
+      });
+      var b = ballAt(t);
+      ball.setAttribute("transform", "translate("+b[0].toFixed(1)+" "+b[1].toFixed(1)+")");
+    },
+    ring:function(on){ ring.setAttribute("cx", play.at[0]); ring.setAttribute("cy", play.at[1]); ring.setAttribute("opacity", on ? 1 : 0); if(on) svg.insertBefore(ring, ball); },
+    count:function(t, on){
+      if(!on || !play.count || t < play.count[1]){ count.setAttribute("opacity", 0); return; }
+      var p = at(play.moves[play.count[0]], t);
+      count.setAttribute("transform", "translate("+(p[0]+24)+" "+(p[1]+16)+")");
+      countT.textContent = Math.floor((t - play.count[1]) / 1000);
+      count.setAttribute("opacity", 1);
+    }
+  };
+}
+
+/* ---------- whistle (made in the browser, off until someone turns it on) ---------- */
+var SOUND_KEY = "whistleLogicPlaySound", ac = null;
+function soundOn(){ try{ return localStorage.getItem(SOUND_KEY) === "1"; }catch(e){ return false; } }
+function setSound(v){ try{ localStorage.setItem(SOUND_KEY, v ? "1" : "0"); }catch(e){ /* won't be remembered */ } soundNow = v; }
+var soundNow = soundOn();
+function wake(){ if(!soundNow) return; try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume(); }catch(e){ ac = null; } }
+function whistle(){
+  if(!soundNow || !ac) return;
+  try{
+    var t = ac.currentTime, g = ac.createGain(), lfo = ac.createOscillator(), depth = ac.createGain();
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t+.02); g.gain.setValueAtTime(.16, t+.34); g.gain.exponentialRampToValueAtTime(.0001, t+.45);
+    lfo.frequency.value = 38; depth.gain.value = 130; lfo.connect(depth); lfo.start(t); lfo.stop(t+.5);
+    [2350, 2790].forEach(function(f){ var o = ac.createOscillator(); o.type = "triangle"; o.frequency.value = f; depth.connect(o.frequency); o.connect(g); o.start(t); o.stop(t+.5); });
+    g.connect(ac.destination);
+  }catch(e){ /* no sound, the freeze still shows */ }
+}
+
+function reduced(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+var ICON = {
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
+  again:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* mount(host, play, {cite, onAnswer(correct, idx), onNext, nextLabel, stopped()}) */
+function mount(host, play, o){
+  o = o || {};
+  var id = "wp"+(++uid), frame = 0, t = 0, seen = false, answered = false, step = -1, dead = false;
+  host.innerHTML = '<div class="wp">'
+    + '<div class="wp-court"><svg role="img" aria-label="'+esc(play.set)+'"></svg>'
+    +   '<button type="button" class="wp-big">'+ICON.play+'<span>'+(reduced() ? "Step through the play" : "Watch the play")+'</span></button>'
+    + '</div>'
+    + '<div class="wp-bar"><p class="wp-set" aria-live="polite"></p>'
+    +   '<button type="button" class="wp-snd"></button></div>'
+    + '<div class="wp-tools" hidden></div><div class="wp-opts" hidden></div><div class="wp-rule" hidden tabindex="-1"></div></div>';
+  var $ = function(s){ return host.querySelector(s); };
+  var root = $(".wp"), big = $(".wp-big"), line = $(".wp-set"), tools = $(".wp-tools"), opts = $(".wp-opts"), rule = $(".wp-rule"), snd = $(".wp-snd");
+  var sc = scene($("svg"), play, id, true);
+  sc.draw(0); line.textContent = play.set;
+
+  function sndLabel(){ snd.textContent = soundNow ? "Whistle on" : "Whistle off"; snd.setAttribute("aria-pressed", soundNow); }
+  sndLabel();
+  snd.addEventListener("click", function(){ setSound(!soundNow); wake(); sndLabel(); whistle(); });
+
+  function caption(s){ if(s) line.textContent = s; }
+  function stop(){ cancelAnimationFrame(frame); frame = 0; }
+  function run(speed, study){
+    stop(); wake(); t = 0; step = -1; big.hidden = true; root.classList.remove("wp-froze"); sc.ring(false); caption("");
+    tools.hidden = true; opts.classList.add("wp-wait");
+    if(!answered) line.textContent = "Watch for the whistle.";
+    var last = null, hold = 0;
+    frame = requestAnimationFrame(function tick(now){
+      if(dead || !host.isConnected) return;
+      if(last === null) last = now;
+      var d = Math.min(now - last, 60); last = now;
+      if(hold > 0) hold -= d; else t = Math.min(play.freeze, t + d*speed);
+      sc.draw(t);
+      if(study){
+        for(var i = play.steps.length-1; i >= 0; i--) if(t >= play.steps[i][0]){ if(i !== step){ step = i; caption(play.steps[i][1]); hold = i && i < play.steps.length-1 ? 700 : 0; } break; }
+        sc.count(t, true);
+      }
+      if(t < play.freeze || hold > 0) frame = requestAnimationFrame(tick);
+      else froze(study);
+    });
+  }
+  function froze(study){
+    stop(); t = play.freeze; sc.draw(t); whistle(); root.classList.add("wp-froze");
+    if(study) sc.ring(true);
+    ready();
+  }
+  function ready(){
+    seen = true;
+    if(!answered){ line.textContent = play.saw; if(opts.hidden) showOpts(); }
+    opts.classList.remove("wp-wait"); showTools();
+  }
+  function goStep(i){
+    stop(); big.hidden = true; step = i; t = play.steps[i][0]; sc.draw(t);
+    /* before the call, the still frames carry only the picture: a caption could tip the answer */
+    caption(answered ? play.steps[i][1] : "Frame "+(i+1)+" of "+play.steps.length);
+    sc.count(t, answered); sc.ring(answered && i === play.steps.length-1);
+    if(i === play.steps.length-1) ready(); else { tools.hidden = false; toolStep(); }
+  }
+  function toolStep(){
+    tools.innerHTML = "";
+    btn("Back a frame", step <= 0, function(){ goStep(step-1); });
+    btn("Next frame", step >= play.steps.length-1, function(){ goStep(step+1); });
+  }
+  function btn(label, off, fn, icon){
+    var b = document.createElement("button"); b.type = "button"; b.className = "wp-tool"; b.disabled = !!off;
+    b.innerHTML = (icon || "")+"<span>"+label+"</span>"; b.addEventListener("click", fn); tools.appendChild(b);
+  }
+  function showTools(){
+    tools.innerHTML = ""; tools.hidden = false;
+    if(!reduced()) btn("Watch again", false, function(){ run(1, false); }, ICON.again);
+    if(answered && !reduced()) btn("Half speed", false, function(){ run(.5, true); }, ICON.again);
+    btn("Step through", false, function(){ goStep(0); });
+  }
+  function showOpts(){
+    opts.hidden = false;
+    opts.innerHTML = '<h3>What\u2019s your call?</h3>' + play.opts.map(function(x, i){
+      return '<button type="button" class="opt" data-i="'+i+'"><span class="opt-body"><span class="opt-text">'+esc(x)+'</span></span></button>'; }).join("");
+  }
+  opts.addEventListener("click", function(e){
+    var b = e.target.closest(".opt"); if(!b || answered || !seen || opts.classList.contains("wp-wait")) return;
+    answered = true;
+    var pick = +b.getAttribute("data-i"), ok = pick === play.a;
+    Array.prototype.forEach.call(opts.querySelectorAll(".opt"), function(x, i){
+      x.disabled = true;
+      var mark = i === play.a ? "correct" : (i === pick ? "incorrect" : "");
+      x.classList.add(mark || "dim");
+      if(mark){ var s = document.createElement("span"); s.className = "opt-mark opt-mark-"+mark; s.textContent = mark === "correct" ? "\u2713 Correct" : "\u2717 Your call"; x.querySelector(".opt-body").appendChild(s); }
+    });
+    var cites = [play.ref].concat(play.refs).map(function(r){ return o.cite ? o.cite(r) : esc(r); }).join(" &middot; ");
+    var sig = play.signal ? '<figure><img src="signal-'+play.signal+'.jpg" alt="Official signal: '+esc(play.signalName)+'" loading="lazy"><figcaption>'+esc(play.signalName)+'</figcaption></figure>' : "";
+    rule.innerHTML = '<div class="wp-verdict '+(ok ? "ok" : "no")+'">'+(ok ? "Good call" : "Not this one")+'<span>'+esc(play.opts[play.a])+'</span></div>'
+      + '<div class="wp-why'+(sig ? " has-sig" : "")+'">'+sig+'<p>'+esc(play.ex)+'</p></div>'
+      + '<dl><dt>Rule</dt><dd class="cite">'+cites+'</dd><dt>Who has it</dt><dd>'+esc(play.cover)+'</dd></dl>'
+      + (o.onNext ? '<button type="button" class="btn-primary wp-next">'+esc(o.nextLabel || "Next play")+'</button>' : "");
+    rule.hidden = false; line.textContent = play.saw; sc.ring(true); showTools();
+    var nx = $(".wp-next"); if(nx) nx.addEventListener("click", o.onNext);
+    if(o.onAnswer) o.onAnswer(ok, pick);
+    var smooth = reduced() ? "auto" : "smooth";
+    setTimeout(function(){ if(!dead && host.isConnected){ var r = $(".wp-tools"); r.scrollIntoView({block:"start", behavior:smooth}); rule.focus({preventScroll:true}); } }, 350);
+  });
+  big.addEventListener("click", function(){ if(reduced()) goStep(0); else run(1, false); });
+  return { destroy:function(){ dead = true; stop(); host.innerHTML = ""; } };
+}
+function thumb(svg, play){ svg.setAttribute("aria-hidden", "true"); scene(svg, play, "wt"+(++uid), false).draw(play.steps[1][0]); }
+
+window.WL_PLAYS = PLAYS;
+window.WLPlayer = { mount:mount, thumb:thumb };
+})();
