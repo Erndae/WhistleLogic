@@ -1190,7 +1190,7 @@
       display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
     }
     .cdb-root .toolbar{
-      gap:5px; padding:6px; position:sticky; top:0; z-index:5;
+      gap:5px; padding:6px; position:static;
     }
     .cdb-root .toolbar button, .cdb-root .toolbar select{
       padding:9px 10px; font-size:.76rem; min-height:40px;
@@ -1390,6 +1390,21 @@
   .acct-card{ display:block; margin:0 0 18px; padding:14px 16px; border-radius:11px; background:#B8480F; color:#fff; text-decoration:none; line-height:1.35; }
   .acct-card strong{ display:block; font:600 1.12rem/1.25 'Oswald',sans-serif; }
   .acct-card span{ text-decoration:underline; text-underline-offset:3px; }
+</style>
+<style>
+  #diagramBuildView .builder-controls{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  .builder-controls summary{cursor:pointer;min-height:44px;padding:12px;font-weight:650}
+  .builder-controls summary span{float:right;color:var(--ink-dim);font-size:.85rem}
+  .builder-controls .toolbar{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;position:static}
+  #diagramBuildView #courtwrap{padding:0;background:#1f2c34}
+  #diagramBuildView #court{--ink:#17252c;--line:#785636;--panel:#1f2c34;width:min(100%,44.78svh);margin:auto}
+  .cdb-root svg.dq-chip-dot{width:28px;height:28px;aspect-ratio:1;flex:none}
+  #diagramBuildView .builder-controls [class="grp"]{border:0}
+  @media(max-width:620px){
+    #diagramBuildView .builder-controls select{max-width:100%}
+    #diagramBuildView .zonebox label{flex-wrap:wrap}
+    #diagramBuildView #toolbar button{min-height:44px}
+  }
 </style>
 </head>
 <body>
@@ -1906,7 +1921,9 @@
 
   <div id="diagramBuildView" hidden>
   <h2>Court diagram builder</h2>
-  <p class="hint">Place officials, players and the ball. Draw passes or drives, then drag to reposition. T = Trail, L = Lead, C = Center.</p>
+
+  <details class="builder-controls" id="buildTools">
+    <summary>Drawing tools <span id="buildModeName">Move</span></summary>
   <div class="toolbar" id="toolbar">
     <div class="grp">
       <button data-mode="select" class="active">Move</button>
@@ -1947,6 +1964,50 @@
     <p class="hint" id="libraryEmptyHint" style="margin:0;">No saved diagrams yet -- place something on the court, then click "Save diagram" above.</p>
   </div>
 
+  </details>
+  <div class="courtwrap" id="courtwrap">
+    <svg id="court" class="court-shift" viewBox="0 0 340 410" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/>
+        </marker>
+        <marker id="arrowInk" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/>
+        </marker>
+      </defs>
+      <!-- zone overlays (toggle-able; shapes are computed in JS from the
+           Lead-side setting, since these swap whenever Lead/Trail swap sides) -->
+      <g id="trailAreaGroup" style="display:none">
+        <path id="trailAreaPath" fill="var(--accent-soft)" opacity="0.5" shape-rendering="crispEdges"/>
+      </g>
+      <g id="leadAreaGroup" style="display:none">
+        <path id="leadAreaPath" fill-rule="evenodd" fill="#2E6F9E" opacity="0.5" shape-rendering="crispEdges"/>
+      </g>
+      <g id="centerAreaGroup" style="display:none">
+        <path id="centerAreaPath" fill="#5A5858" opacity="0.5" shape-rendering="crispEdges"/>
+      </g>
+      <g id="boundaryGroup" style="display:none">
+        <path id="leadBoundaryPath" fill="none" stroke="#2E6F9E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+        <path id="trailBoundaryPath" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+        <path id="centerBoundaryPath" fill="none" stroke="#5A5858" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" style="display:none"/>
+      </g>
+
+      <!-- click/drag-to-shade grid: freeform coverage-area painting. Cells
+           are plain rects filled in by JS; pointer-events stay off so they
+           never steal clicks meant for tokens or other tools. -->
+      <g id="shadeGrid" style="pointer-events:none;"></g>
+
+      <!-- dynamic elements render here -->
+      <g id="dynamicLayer"></g>
+      <!-- selection ring -->
+      <circle id="selRing" r="17" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 2" style="display:none; pointer-events:none;"/>
+      <!-- rubber band arrow preview -->
+      <line id="rubberBand" x1="0" y1="0" x2="0" y2="0" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" style="display:none; pointer-events:none;"/>
+    </svg>
+  </div>
+
+  <details class="builder-controls" id="buildSettings">
+    <summary>Positioning and coverage</summary>
   <div class="toolbar zonebox">
     <label class="grouplabel">Positioning
       <select id="mechanicsSelect">
@@ -1991,58 +2052,7 @@
     <p class="hint" style="margin:0;">Each official's own out-of-bounds responsibility (sideline / baseline / half-court line) -- not a split of the inside of the court. In 3-Man: Center has the sideline nearest them, Lead has only the end line, Trail has their own sideline plus the half-court line.</p>
   </div>
 
-  <div class="courtwrap" id="courtwrap">
-    <svg id="court" class="court-shift" viewBox="0 0 340 410" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-          <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/>
-        </marker>
-        <marker id="arrowInk" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-          <path d="M0,0 L8,4 L0,8 z" fill="var(--ink)"/>
-        </marker>
-      </defs>
-      <!-- static court -->
-      <rect x="10" y="10" width="280" height="360" rx="4" fill="none" stroke="var(--line)" stroke-width="2"/>
-      <path d="M 104 10 A 46 46 0 0 0 196 10" fill="none" stroke="var(--line)" stroke-width="1.6"/>
-      <path d="M 34 370 L 34 306 A 116 116 0 0 1 266 306 L 266 370" fill="none" stroke="var(--line)" stroke-width="1.6"/>
-      <rect x="110" y="230" width="80" height="140" fill="none" stroke="var(--line)" stroke-width="1.6"/>
-      <circle cx="150" cy="230" r="40" fill="none" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="4 3"/>
-      <circle cx="150" cy="350" r="9" fill="none" stroke="var(--ink)" stroke-width="2"/>
-      <line x1="130" y1="362" x2="170" y2="362" stroke="var(--ink)" stroke-width="3"/>
-      <line x1="10" y1="145" x2="30" y2="145" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="3 2"/>
-      <line x1="290" y1="145" x2="270" y2="145" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="3 2"/>
-
-      <!-- zone overlays (toggle-able; shapes are computed in JS from the
-           Lead-side setting, since these swap whenever Lead/Trail swap sides) -->
-      <g id="trailAreaGroup" style="display:none">
-        <path id="trailAreaPath" fill="var(--accent-soft)" opacity="0.5" shape-rendering="crispEdges"/>
-      </g>
-      <g id="leadAreaGroup" style="display:none">
-        <path id="leadAreaPath" fill-rule="evenodd" fill="#2E6F9E" opacity="0.5" shape-rendering="crispEdges"/>
-      </g>
-      <g id="centerAreaGroup" style="display:none">
-        <path id="centerAreaPath" fill="#5A5858" opacity="0.5" shape-rendering="crispEdges"/>
-      </g>
-      <g id="boundaryGroup" style="display:none">
-        <path id="leadBoundaryPath" fill="none" stroke="#2E6F9E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-        <path id="trailBoundaryPath" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-        <path id="centerBoundaryPath" fill="none" stroke="#5A5858" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" style="display:none"/>
-      </g>
-
-      <!-- click/drag-to-shade grid: freeform coverage-area painting. Cells
-           are plain rects filled in by JS; pointer-events stay off so they
-           never steal clicks meant for tokens or other tools. -->
-      <g id="shadeGrid" style="pointer-events:none;"></g>
-
-      <!-- dynamic elements render here -->
-      <g id="dynamicLayer"></g>
-      <!-- selection ring -->
-      <circle id="selRing" r="17" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 2" style="display:none; pointer-events:none;"/>
-      <!-- rubber band arrow preview -->
-      <line id="rubberBand" x1="0" y1="0" x2="0" y2="0" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" style="display:none; pointer-events:none;"/>
-    </svg>
-  </div>
-
+  </details>
   <p class="hint">Tip: double-click a player, official, or text label to rename it. Click empty court space to place while a tool is active; switch to "Move" to drag things around. Use "Shade area" to click or drag across sections of the court and paint your own coverage shading — click an already-shaded section again with the same color to erase it.</p>
   </div>
 
@@ -2257,12 +2267,12 @@ window.whistleIqSaveFile = function(filename, data){
 };
 </script>
 
-<script src="plays.js?v=179"></script>
+<script src="plays.js?v=184"></script>
 <script src="account.js?v=182"></script>
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "183";
+  var APP_VERSION = "184";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -3230,6 +3240,19 @@ window.whistleIqSaveFile = function(filename, data){
   // identical.
   MQ.forEach(function(item){
     if(item.diagramSVG) item.diagramSVG = item.diagramSVG.replace('<svg viewBox="0 0 300 380"', '<svg class="court-shift" viewBox="0 0 340 410"');
+  });
+  MQ.filter(function(item){ return item.id >= 1016 && item.id <= 1019; }).forEach(function(item){
+    var template = document.createElement('template');
+    template.innerHTML = item.diagramSVG;
+    template.content.querySelectorAll('circle[r="15"]').forEach(function(marker){
+      var label = marker.nextElementSibling;
+      var letter = label && label.localName === 'text' ? label.textContent : '';
+      var group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      window.WLPlayer.drawOfficial(group, marker.cx.baseVal.value, marker.cy.baseVal.value, letter);
+      if(letter) label.remove();
+      marker.replaceWith(group);
+    });
+    item.diagramSVG = template.innerHTML;
   });
   var MQBYID = {};
   MQ.forEach(function(item){ MQBYID[item.id] = item; });
@@ -7212,6 +7235,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   var svg = document.getElementById('court');
+  window.WLPlayer.drawFloor(svg);
   var dynamicLayer = document.getElementById('dynamicLayer');
   var selRing = document.getElementById('selRing');
   var rubberBand = document.getElementById('rubberBand');
@@ -7308,7 +7332,9 @@ window.whistleIqSaveFile = function(filename, data){
   function setMode(m){
     mode = m;
     Array.prototype.forEach.call(toolbar.querySelectorAll('button[data-mode]'), function(b){
-      b.classList.toggle('active', b.getAttribute('data-mode') === m);
+      var active = b.getAttribute('data-mode') === m;
+      b.classList.toggle('active', active);
+      if(active) document.getElementById('buildModeName').textContent = b.textContent;
     });
     arrowStart = null;
     rubberBand.style.display = 'none';
@@ -7683,14 +7709,7 @@ window.whistleIqSaveFile = function(filename, data){
       var role = {t:'trail', l:'lead', c:'center'}[type];
       var g = makeSvgEl('g', {'data-marker':role, cursor:'pointer'});
       g.appendChild(makeSvgEl('circle', {cx:pos.x, cy:pos.y, r:22, fill:'transparent'}));
-      // Fixed black-with-white-outline styling (rather than the theme's
-      // --ink, which flips to near-white in dark mode and made the badge
-      // nearly blend into the letter) so the T/C/L badges stay legible and
-      // consistent in both themes.
-      g.appendChild(makeSvgEl('circle', {cx:pos.x, cy:pos.y, r:14, fill:'#14181A', stroke:'#fff', 'stroke-width':2}));
-      var label = makeSvgEl('text', {x:pos.x, y:pos.y + 4, 'font-size':11, 'font-weight':700, fill:'#fff', 'text-anchor':'middle'});
-      label.textContent = type.toUpperCase();
-      g.appendChild(label);
+      window.WLPlayer.drawOfficial(g, pos.x, pos.y, type.toUpperCase());
       svg.appendChild(g);
     });
   }
@@ -7777,9 +7796,6 @@ window.whistleIqSaveFile = function(filename, data){
     switch(type){
       case 'offense': return { r:13, fill:'var(--accent)', textColor:'#fff' };
       case 'defense': return { r:13, fill:'#4a4a4a', textColor:'#fff' };
-      case 't': return { r:14, fill:'var(--ink)', textColor:'#fff' };
-      case 'l': return { r:14, fill:'var(--ink)', textColor:'#fff' };
-      case 'c': return { r:14, fill:'var(--ink)', textColor:'#fff' };
       case 'ball': return { r:8, fill:'#c76b2b', textColor:'#fff' };
     }
   }
@@ -7821,6 +7837,10 @@ window.whistleIqSaveFile = function(filename, data){
         t.style.cursor = 'grab';
         t.textContent = el.text;
         dynamicLayer.appendChild(t);
+      } else if(el.type === 't' || el.type === 'l' || el.type === 'c'){
+        var official = window.WLPlayer.drawOfficial(dynamicLayer, el.x, el.y, el.label);
+        official.setAttribute('data-id', el.id);
+        official.style.cursor = 'grab';
       } else {
         var style = tokenStyle(el.type);
         var g = document.createElementNS('http://www.w3.org/2000/svg','g');
@@ -8376,10 +8396,13 @@ window.whistleIqSaveFile = function(filename, data){
         + '<text x="'+p.x+'" y="'+(p.y+3.5)+'" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">X'+(i+1)+'</text>';
     });
     if(scenario.type === 'rotate'){
-      svg += '<circle cx="'+scenario.trail.x+'" cy="'+scenario.trail.y+'" r="15" fill="#D6540A" stroke="#fff" stroke-width="2"/>'
-        + '<circle cx="'+scenario.lead.x+'" cy="'+scenario.lead.y+'" r="15" fill="#2E6F9E" stroke="#fff" stroke-width="2"/>'
-        + '<text x="'+scenario.lead.x+'" y="'+(scenario.lead.y+4)+'" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">L</text>'
-        + '<circle cx="'+scenario.center.x+'" cy="'+scenario.center.y+'" r="15" fill="#5A5858" stroke="#fff" stroke-width="2"/>';
+      var group = makeSvgEl('g', {});
+      ['trail','lead','center'].forEach(function(role){
+        var spot = scenario[role];
+        window.WLPlayer.drawOfficial(group, spot.x, spot.y, role === 'lead' ? 'L' : '');
+      });
+      svg += group.outerHTML;
+
     }
     svg += '</svg>';
     return svg;
@@ -8469,13 +8492,9 @@ window.whistleIqSaveFile = function(filename, data){
 
   function dqDrawMarker(type, x, y, verdict){
     var layer = document.getElementById('dqMarkerLayer');
-    var color = OFFICIAL_QUIZ_COLOR[type];
     var g = makeSvgEl('g', { 'data-dq-marker':type, style:'cursor:pointer;' });
     if(verdict) g.setAttribute('data-dq-verdict', verdict);
-    g.appendChild(makeSvgEl('circle', { cx:x, cy:y, r:15, fill:color, stroke:'#fff', 'stroke-width':2 }));
-    var label = makeSvgEl('text', { x:x, y:y+4, 'font-size':11, 'font-weight':700, fill:'#fff', 'text-anchor':'middle' });
-    label.textContent = type.toUpperCase();
-    g.appendChild(label);
+    window.WLPlayer.drawOfficial(g, x, y, type.toUpperCase());
     if(verdict){
       var ring = makeSvgEl('circle', { cx:x, cy:y, r:19, fill:'none', stroke: verdict === 'ok' ? '#2E7D32' : '#b3261e', 'stroke-width':3 });
       g.appendChild(ring);
@@ -8494,14 +8513,8 @@ window.whistleIqSaveFile = function(filename, data){
     // not placed. Only Lead is labeled -- Trail and Center are just fixed
     // anchors here, not something the user needs to identify by letter.
     var layer = document.getElementById('dqMarkerLayer');
-    var color = OFFICIAL_QUIZ_COLOR[type];
     var g = makeSvgEl('g', { 'data-dq-fixed':type });
-    g.appendChild(makeSvgEl('circle', { cx:x, cy:y, r:15, fill:color, stroke:'#fff', 'stroke-width':2 }));
-    if(type === 'l'){
-      var label = makeSvgEl('text', { x:x, y:y+4, 'font-size':11, 'font-weight':700, fill:'#fff', 'text-anchor':'middle' });
-      label.textContent = type.toUpperCase();
-      g.appendChild(label);
-    }
+    window.WLPlayer.drawOfficial(g, x, y, type === 'l' ? 'L' : '');
     layer.appendChild(g);
   }
 
@@ -8562,10 +8575,8 @@ window.whistleIqSaveFile = function(filename, data){
       chip.className = 'dq-chip';
       if(dqArmed === type) chip.classList.add('armed');
       if(dqPlacements[type]) chip.classList.add('placed');
-      var dot = document.createElement('span');
-      dot.className = 'dq-chip-dot';
-      dot.style.background = OFFICIAL_QUIZ_COLOR[type];
-      dot.textContent = type.toUpperCase();
+      var dot = makeSvgEl('svg', {class:'dq-chip-dot', viewBox:'-16 -16 32 32', 'aria-hidden':'true'});
+      window.WLPlayer.drawOfficial(dot, 0, 0, type.toUpperCase());
       chip.appendChild(dot);
       var nameSpan = document.createElement('span');
       nameSpan.textContent = OFFICIAL_QUIZ_NAME[type];

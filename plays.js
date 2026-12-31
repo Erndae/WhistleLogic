@@ -211,7 +211,7 @@ var NS = "http://www.w3.org/2000/svg", W = 316, H = 292, uid = 0;
 function el(n, a, p){ var e = document.createElementNS(NS, n); for(var k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 
-function court(svg, view, id){
+function court(svg, view, id, height){
   var d = el("defs", {}, svg);
   var pat = el("pattern", {id:id+"w", width:28, height:140, patternUnits:"userSpaceOnUse"}, d);
   el("rect", {width:28, height:140, fill:"#DDA868"}, pat);
@@ -222,7 +222,7 @@ function court(svg, view, id){
   el("stop", {offset:"0%", "stop-color":"#fff", "stop-opacity":.2}, glow);
   el("stop", {offset:"60%", "stop-color":"#fff", "stop-opacity":0}, glow);
   el("stop", {offset:"100%", "stop-color":"#2A1505", "stop-opacity":.32}, glow);
-  el("rect", {x:view[0], y:view[1], width:W, height:H, fill:"#1F2C34"}, svg);
+  el("rect", {x:view[0], y:view[1], width:W, height:height || H, fill:"#1F2C34"}, svg);
   el("rect", {x:10, y:-350, width:280, height:720, fill:"url(#"+id+"w)"}, svg);
   var g = el("g", {fill:"none", stroke:"#fff", "stroke-width":2.4}, svg);
   el("rect", {x:110, y:230, width:80, height:140, fill:"#B8480F"}, g);
@@ -233,7 +233,7 @@ function court(svg, view, id){
   el("path", {d:"M110 230A40 40 0 0 1 190 230"}, g);
   el("path", {d:"M110 230A40 40 0 0 0 190 230", "stroke-dasharray":"6 5", opacity:.75}, g);
   el("path", {d:"M10 145H28M290 145H272"}, g);
-  el("rect", {x:view[0], y:view[1], width:W, height:H, fill:"url(#"+id+"g)"}, svg);
+  el("rect", {x:view[0], y:view[1], width:W, height:height || H, fill:"url(#"+id+"g)"}, svg);
   if(view[1] < 0){
     [["BACKCOURT",0],["FRONTCOURT",27]].forEach(function(t){
       el("text", {x:20, y:t[1], fill:"#5B3410", "font-size":11, "font-weight":700, "letter-spacing":1, "font-family":"Oswald,sans-serif"}, svg).textContent = t[0];
@@ -259,15 +259,20 @@ function token(name, p){
   el("text", {y:4, "text-anchor":"middle", "font-size":11, "font-weight":700, fill:a ? "#14181A" : "#fff", "font-family":"Oswald,'Arial Narrow',sans-serif"}, t.b).textContent = name;
   return t;
 }
-function official(k, xy, p, id, focus){
-  var g = el("g", {transform:"translate("+xy[0]+" "+xy[1]+")"}, p);
-  if(focus) el("circle", {r:19, fill:"none", stroke:"#FFE27A", "stroke-width":3, opacity:.95}, g);
-  var c = el("clipPath", {id:id+"c"+k}, g); el("circle", {r:13}, c);
-  el("circle", {r:13, fill:"#fff"}, g);
-  el("path", {d:"M-10 -14V14M-4 -14V14M4 -14V14M10 -14V14", stroke:"#14181A", "stroke-width":3.2, "clip-path":"url(#"+id+"c"+k+")"}, g);
-  el("circle", {r:13, fill:"none", stroke:"#14181A", "stroke-width":2}, g);
-  el("circle", {r:7.6, fill:"#14181A"}, g);
-  el("text", {y:4, "text-anchor":"middle", "font-size":11, "font-weight":700, fill:"#fff", "font-family":"Oswald,'Arial Narrow',sans-serif"}, g).textContent = k;
+function drawOfficial(parent, x, y, label, focus){
+  var g = el("g", {transform:"translate("+x+" "+y+")", "data-official-badge":""}, parent);
+  if(focus) el("circle", {r:19, fill:"none", stroke:"#FFE27A", "stroke-width":3}, g);
+  el("circle", {r:13, fill:"#fff", stroke:"#14181A", "stroke-width":2}, g);
+  // End each stripe at the inside of the circular outline. This keeps the
+  // badge self-contained in saved images and repeated quiz illustrations.
+  el("path", {d:"M-10 -7V7 M-4 -11.6V11.6 M4 -11.6V11.6 M10 -7V7", fill:"none", stroke:"#14181A", "stroke-width":3}, g);
+  if(label){
+    el("circle", {r:7.6, fill:"#14181A"}, g);
+    var text = el("text", {y:4, "text-anchor":"middle", "font-size":11, "font-weight":700,
+      fill:"#fff", stroke:"#14181A", "stroke-width":2, "paint-order":"stroke", "font-family":"Arial,sans-serif"}, g);
+    text.textContent = label;
+  }
+  return g;
 }
 /* value of a [[t, ...nums]] track at time t, eased between points */
 function at(track, t){
@@ -286,7 +291,7 @@ function at(track, t){
 function scene(svg, play, id, withOfficials){
   svg.setAttribute("viewBox", play.view[0]+" "+play.view[1]+" "+W+" "+H);
   court(svg, play.view, id);
-  if(withOfficials) Object.keys(play.officials).forEach(function(k){ official(k, play.officials[k], svg, id, play.crew === 2 && k === play.who); });
+  if(withOfficials) Object.keys(play.officials).forEach(function(k){ drawOfficial(svg, play.officials[k][0], play.officials[k][1], k, play.crew === 2 && k === play.who); });
   var ring = el("circle", {r:22, fill:"none", stroke:"#FFE27A", "stroke-width":4, opacity:0}, svg);
   var layer = el("g", {}, svg), tk = {};
   Object.keys(play.moves).sort(function(a, b){ return (play.air[a]?1:0) - (play.air[b]?1:0); }).forEach(function(n){ tk[n] = token(n, layer); });
@@ -486,7 +491,7 @@ function drawFloor(svg){
   var floor = el("g", {"aria-hidden":"true", "pointer-events":"none"});
   var clip = el("clipPath", {id:id+"clip"}, floor);
   el("rect", {x:10,y:10,width:280,height:360}, clip);
-  court(el("g", {"clip-path":"url(#"+id+"clip)"}, floor), [0,0], id);
+  court(el("g", {"clip-path":"url(#"+id+"clip)"}, floor), [0,0], id, 380);
   svg.insertBefore(floor, svg.firstChild);
 }
 /* a silent, repeating play for the sign-up page; a still frame under reduced motion */
@@ -502,5 +507,5 @@ function loop(svg, play){
     requestAnimationFrame(tick);
   });
 }
-window.WLPlayer = { mount:mount, thumb:thumb, drawFloor:drawFloor, loop:loop };
+window.WLPlayer = { mount:mount, thumb:thumb, drawFloor:drawFloor, drawOfficial:drawOfficial, loop:loop };
 })();
