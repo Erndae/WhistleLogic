@@ -988,6 +988,69 @@
     border-radius:999px; background:var(--surface-raised); border:1px solid var(--line);
     font-size:.72rem; font-weight:700; color:var(--ink-faint);
   }
+  /* ---------- make-the-call plays (plays.js) + the refreshed Scenarios page ---------- */
+  .wp{ --wpgap:14px; }
+  .wp-court{ position:relative; background:#1F2C34; border-radius:10px; overflow:hidden; line-height:0; }
+  .wp-court svg{ display:block; width:100%; height:auto; }
+  .wp-big{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:10px;
+    white-space:nowrap; background:#14181A; color:#fff; border:2px solid #fff; border-radius:999px; padding:13px 22px 13px 18px; min-height:52px;
+    font-family:'Oswald',sans-serif; font-weight:600; font-size:1.05rem; line-height:1.2; cursor:pointer; box-shadow:0 8px 24px rgba(20,10,0,.45);
+  }
+  .wp-big svg{ width:22px; height:22px; color:#FF7A33; }
+  .wp-big:active{ transform:translate(-50%,-50%) scale(.96); }
+  .wp-court::after{ content:""; position:absolute; inset:0; border-radius:10px; pointer-events:none; box-shadow:inset 0 0 0 0 #FFE27A; }
+  .wp-froze .wp-court::after{ box-shadow:inset 0 0 0 4px #FFE27A; animation:wpblow .45s ease-out; }
+  @keyframes wpblow{ 0%{ box-shadow:inset 0 0 0 26px rgba(255,255,255,.9); } 100%{ box-shadow:inset 0 0 0 4px #FFE27A; } }
+  .wp-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 0; }
+  .wp-set{ margin:0; min-height:2.7em; display:flex; align-items:center; font-weight:600; font-size:1rem; line-height:1.35; min-width:0; }
+  .wp-snd{ flex:none; background:none; border:1px solid var(--line); color:var(--ink-dim); border-radius:999px; font-size:.8rem; font-weight:600; padding:0 13px; min-height:44px; cursor:pointer; }
+  .wp-snd[aria-pressed="true"]{ color:var(--accent); border-color:var(--accent); }
+  .wp-tools{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; scroll-margin-top:12px; }
+  .wp-tool{ flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 12px; background:var(--surface-raised); color:var(--ink); border:1px solid var(--line); border-radius:8px; font-size:.88rem; font-weight:600; cursor:pointer; }
+  .wp-tool svg{ width:16px; height:16px; color:var(--accent); }
+  .wp-tool:disabled{ opacity:.45; cursor:default; }
+  .wp-opts{ margin-top:18px; transition:opacity .15s; }
+  .wp-opts h3{ font-size:1.25rem; margin-bottom:10px; text-transform:none; letter-spacing:0; }
+  .wp-opts.wp-wait{ opacity:.4; }
+  .wp-opts .opt{ min-height:52px; font-weight:600; font-size:1rem; }
+  .wp-rule{ margin-top:16px; outline:none; }
+  .wp-verdict{ font-family:'Oswald',sans-serif; font-weight:700; font-size:1.5rem; line-height:1.2; border-radius:10px 10px 0 0; padding:14px 16px; color:#fff; }
+  .wp-verdict span{ display:block; font-family:'Libre Franklin',sans-serif; font-size:1rem; font-weight:600; margin-top:3px; }
+  .wp-verdict.ok{ background:#1F7A4D; } .wp-verdict.no{ background:#B3243A; }
+  .wp-why{ background:var(--surface-raised); padding:16px; border:1px solid var(--line); border-top:0; border-radius:0 0 10px 10px; display:flow-root; }
+  .wp-why p{ margin:0; line-height:1.55; }
+  .wp-why figure{ float:right; width:104px; margin:0 0 8px 14px; }
+  .wp-why img{ display:block; width:100%; height:auto; border-radius:7px; background:#fff; }
+  .wp-why figcaption{ font-size:.75rem; color:var(--ink-dim); line-height:1.3; margin-top:5px; text-align:center; }
+  .wp-rule dl{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 14px; margin:16px 0 0; font-size:.92rem; line-height:1.45; }
+  .wp-rule dt{ color:var(--ink-dim); } .wp-rule dd{ margin:0; font-weight:600; }
+  .wp-rule dd a{ color:var(--accent); display:inline-block; padding:2px 0; }
+
+  #playsPanel{ padding:16px; border:0; border-top:5px solid var(--accent); }
+  .plays-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  #playsPanel .plays-head h2{ margin:0; font-size:1.7rem; line-height:1.1; text-transform:none; letter-spacing:0; }
+  .plays-head span{ flex:none; color:var(--ink-dim); font-size:.88rem; font-weight:600; }
+  .play-strip{ display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x proximity; margin:18px -16px 0; padding:4px 16px 8px; scrollbar-width:none; }
+  .play-strip::-webkit-scrollbar{ display:none; }
+  .play-card{ flex:0 0 128px; scroll-snap-align:center; text-align:left; padding:0; border:2px solid var(--line); border-radius:10px; background:var(--surface-raised); color:var(--ink); overflow:hidden; cursor:pointer; }
+  .play-card[aria-pressed="true"]{ border-color:var(--accent); }
+  .play-card svg{ display:block; width:100%; height:auto; }
+  .play-card b{ display:block; padding:8px 10px 0; font-size:.86rem; line-height:1.25; min-height:43px; }
+  .play-card i{ display:block; font-style:normal; padding:3px 10px 10px; font-size:.78rem; font-weight:600; color:var(--ink-dim); }
+  .play-card i.right{ color:var(--good); } .play-card i.wrong{ color:var(--bad); }
+  #scenariosIntroView{ background:#B8480F; color:#fff; border:0; }
+  #scenariosIntroView h2{ font-size:1.4rem; text-transform:none; letter-spacing:0; margin:0 0 6px; }
+  #scenariosIntroView p{ margin:0 0 16px; line-height:1.45; }
+  #scenariosIntroView .btn-primary{ margin:0; background:#fff; color:#14181A; min-height:50px; }
+  #scenariosStudyView h2{ font-size:1.4rem; text-transform:none; letter-spacing:0; margin-bottom:6px; }
+  #scenariosStudyView .scenario-group-toggle{
+    margin:10px 0 0; padding:10px 12px 10px 10px; min-height:64px; border:1px solid var(--line); border-radius:10px; background:var(--surface-raised);
+    font-family:'Libre Franklin',sans-serif; text-transform:none; letter-spacing:0; color:var(--ink); font-size:1rem; font-weight:600;
+  }
+  #scenariosStudyView .scenario-group-toggle[aria-expanded="true"]{ border-color:var(--accent); }
+  .scenario-num{ flex:none; width:44px; height:44px; border-radius:8px; background:var(--accent); color:var(--accent-ink); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; font-size:1.35rem; }
+  @media (prefers-reduced-motion: reduce){ .wp-froze .wp-court::after{ animation:none; } .wp-opts{ transition:none; } }
 </style>
 
 <style id="cdbStyle">
@@ -1479,6 +1542,7 @@
            scoped under .cdb-root, since that's where this widget normally
            lives (the Court tab's Diagram Quiz). -->
       <div id="quizCourtHost" class="cdb-root" hidden></div>
+      <div id="quizPlayHost" hidden></div>
       <button class="btn-primary" id="submitMultiBtn" hidden>Submit answer</button>
       <div class="timesup-note" id="timesUpNote" hidden>&#9201; Time&rsquo;s up!</div>
       <div class="explain" id="explainBox" hidden><b>Ruling</b><span id="explainText"></span><div class="cite" id="explainCite"></div></div>
@@ -1645,13 +1709,19 @@
 
   <!-- SCENARIOS PAGE -->
   <div id="pageScenarios" hidden>
+    <section class="panel" id="playsPanel">
+      <div class="plays-head"><h2>You make the call</h2><span id="playsCount"></span></div>
+      <div id="playHost"></div>
+      <div class="play-strip" id="playStrip" role="group" aria-label="Choose a play"></div>
+    </section>
     <section class="panel" id="scenariosIntroView">
-      <p class="hint" style="margin:0 0 18px;">Game-situation questions that test judgment across multiple rules at once &mdash; not tied to a single chapter. Read through them below with the ruling and citation shown right away, or jump straight into a scenario-only test.</p>
+      <h2>Scenario test</h2>
+      <p>Written game situations that mix several rules at once.</p>
       <button class="btn-primary" id="scenariosStartTestBtn" type="button">Start a scenario test</button>
     </section>
     <section class="panel" id="scenariosStudyView">
       <h2>Browse scenarios</h2>
-      <p class="hint" style="margin-top:-10px; margin-bottom:16px;">Every scenario question, with the correct ruling shown up front &mdash; grouped by rule chapter.</p>
+      <p class="hint" style="margin:0 0 14px;">Every written scenario with its ruling, by rule.</p>
 
       <button type="button" class="field-label search-filter-toggle" id="scenarioJumpToggle" aria-expanded="false" aria-controls="scenarioJumpChips">
         <span>Jump to a rule</span>
@@ -2016,10 +2086,11 @@ window.whistleIqSaveFile = function(filename, data){
 };
 </script>
 
+<script src="plays.js"></script>
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "174";
+  var APP_VERSION = "175";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -2069,7 +2140,10 @@ window.whistleIqSaveFile = function(filename, data){
     rule8:  {label:"Rule 8 — Free Throw", short:"Rule 8"},
     rule9:  {label:"Rule 9 — Violations &amp; Penalties", short:"Rule 9"},
     rule10: {label:"Rule 10 — Fouls &amp; Penalties", short:"Rule 10"},
-    scenario: {label:"Scenarios — Game Situations", short:"Scenarios"}
+    scenario: {label:"Scenarios — Game Situations", short:"Scenarios"},
+    // Animated make-the-call plays (plays.js). Deliberately not in CAT_ORDER,
+    // so chapter lists and mastery badges stay as they were.
+    play: {label:"Plays — Make the Call", short:"Plays"}
   };
   var CAT_ORDER = ["rule1","rule2","rule3","rule4","rule5","rule6","rule7","rule8","rule9","rule10","scenario"];
 
@@ -2784,6 +2858,9 @@ window.whistleIqSaveFile = function(filename, data){
     goToRule(link.getAttribute("data-sec"));
   });
 
+  // The make-the-call plays are ordinary questions with an animation attached.
+  (window.WL_PLAYS || []).forEach(function(p){ Q.push(p); });
+
   var QBYID = {};
   Q.forEach(function(item){ QBYID[item.id] = item; });
 
@@ -3162,6 +3239,7 @@ window.whistleIqSaveFile = function(filename, data){
   // is what tells the quiz engines to show the interactive court widget
   // (see dqLoadForQuiz) in place of the normal option buttons.
   function isCourtQuizQ(q){ return q.type === "floor" || q.type === "rotate"; }
+  function isPlayQ(q){ return q.type === "play" && !!window.WLPlayer; }
   function isCorrectIdx(q, i){ return isMultiQ(q) ? q.a.indexOf(i) !== -1 : i === q.a; }
   // Right/wrong quiz-option feedback used to be color-only (a green vs. red
   // tint on the button) -- a real problem for colorblind users, since the
@@ -3823,7 +3901,7 @@ window.whistleIqSaveFile = function(filename, data){
       else { showLearnSub(learnSubView); }
     }
     if(name === "search"){ renderSearchCatChips(); renderSearchResults(); }
-    if(name === "scenarios"){ renderScenarioJumpChips(); renderScenarioStudyList(); }
+    if(name === "scenarios"){ renderPlays(); renderScenarioJumpChips(); renderScenarioStudyList(); }
     if(name === "bank"){ renderBankCatChips(); renderBankList(); }
     updateStatRowVisibility();
     // Deep linking: keep the address bar's hash in sync with the visible
@@ -5453,7 +5531,7 @@ window.whistleIqSaveFile = function(filename, data){
   // order, each category's own draw, and the final display order are all
   // reshuffled on every call, so a run through this never repeats.
   function buildStratifiedAllCategoriesSet(totalLen){
-    var cats = shuffle(CAT_ORDER.concat(MANUAL_CAT_ORDER));
+    var cats = shuffle(CAT_ORDER.concat(["play"], MANUAL_CAT_ORDER));
     var pools = {};
     cats.forEach(function(key){
       pools[key] = shuffle(Q.concat(MQ).filter(function(q){ return q.cat === key; }));
@@ -5514,6 +5592,8 @@ window.whistleIqSaveFile = function(filename, data){
   var questionDiagramEl = document.getElementById("questionDiagram");
   var optionsWrapEl = document.getElementById("optionsWrap");
   var quizCourtHostEl = document.getElementById("quizCourtHost");
+  var quizPlayHostEl = document.getElementById("quizPlayHost");
+  var quizPlayer = null;
   var explainBoxEl = document.getElementById("explainBox");
   var explainTextEl = document.getElementById("explainText");
   var nextBtnEl = document.getElementById("nextBtn");
@@ -5617,6 +5697,8 @@ window.whistleIqSaveFile = function(filename, data){
     submitMultiBtnEl.disabled = true;
 
     if(courtQ){
+      if(quizPlayer){ quizPlayer.destroy(); quizPlayer = null; }
+      quizPlayHostEl.hidden = true;
       // No static diagram and no option buttons -- the interactive court
       // widget (borrowed from the Court tab's Quiz sub-view) stands in for
       // both, and drives its own result straight into finishAnswer().
@@ -5636,9 +5718,29 @@ window.whistleIqSaveFile = function(filename, data){
       });
       return;
     }
+    window.dqReturnWidgetHome();
+    if(quizPlayer){ quizPlayer.destroy(); quizPlayer = null; }
+    quizPlayHostEl.hidden = true;
+    if(isPlayQ(q)){
+      // The play player draws its own court, choices and ruling, and reports
+      // the call straight into finishAnswer(), like the court widget above.
+      questionTextEl.textContent = "Watch the play, then make the call.";
+      questionDiagramEl.hidden = true;
+      questionDiagramEl.innerHTML = "";
+      optionsWrapEl.hidden = true;
+      optionsWrapEl.innerHTML = "";
+      quizCourtHostEl.hidden = true;
+      timerWrapEl.hidden = true;
+      clearQuizTimer();
+      quizPlayHostEl.hidden = false;
+      quizPlayer = window.WLPlayer.mount(quizPlayHostEl, q, {
+        cite:function(ref){ return citeHtml(ref, false); },
+        onAnswer:function(correct, idx){ finishAnswer(q, correct, idx); explainBoxEl.hidden = true; }
+      });
+      return;
+    }
     optionsWrapEl.hidden = false;
     quizCourtHostEl.hidden = true;
-    window.dqReturnWidgetHome();
     if(q.diagramSVG){
       questionDiagramEl.hidden = false;
       questionDiagramEl.innerHTML = q.diagramSVG;
@@ -5921,6 +6023,82 @@ window.whistleIqSaveFile = function(filename, data){
     scenariosStartTestBtnEl.addEventListener("click", goToScenarioTest);
   }
 
+  /* ---------- make-the-call plays on the Scenarios page (engine: plays.js) ---------- */
+  var playIdx = -1, playMounted = null;
+  // Files a call made outside a quiz session into the same lifetime stats and
+  // missed-questions bank finishAnswer() uses.
+  function recordPlayCall(q, correct){
+    state.stats.attempts++;
+    if(correct){
+      state.stats.correct++;
+      var mi = state.missed.indexOf(q.id);
+      if(mi > -1) state.missed.splice(mi, 1);
+      delete state.missedMeta[q.id];
+    } else {
+      if(state.missed.indexOf(q.id) === -1) state.missed.push(q.id);
+      var m = state.missedMeta[q.id] || {count:0, lastMissed:null};
+      m.count++; m.lastMissed = localDateStr(new Date());
+      state.missedMeta[q.id] = m;
+    }
+    var cs = state.byCat[q.cat] || {attempts:0, correct:0};
+    cs.attempts++; if(correct) cs.correct++;
+    state.byCat[q.cat] = cs;
+    if(state.seenQuestionIds.indexOf(q.id) === -1) state.seenQuestionIds.push(q.id);
+    saveState();
+    renderStatRow();
+  }
+  function playStatus(q){
+    if(state.seenQuestionIds.indexOf(q.id) === -1) return ["", "New"];
+    return state.missed.indexOf(q.id) === -1 ? ["right", "Got it"] : ["wrong", "Missed"];
+  }
+  function renderPlayStrip(){
+    var plays = window.WL_PLAYS, strip = document.getElementById("playStrip");
+    if(!strip.children.length){
+      plays.forEach(function(q, i){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "play-card";
+        b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg"></svg><b></b><i></i>';
+        b.querySelector("b").textContent = q.title;
+        window.WLPlayer.thumb(b.querySelector("svg"), q);
+        b.addEventListener("click", function(){ openPlay(i, true); });
+        strip.appendChild(b);
+      });
+    }
+    plays.forEach(function(q, i){
+      var b = strip.children[i], st = playStatus(q), tag = b.querySelector("i");
+      b.setAttribute("aria-pressed", i === playIdx ? "true" : "false");
+      tag.className = st[0]; tag.textContent = st[1];
+    });
+    var got = plays.filter(function(q){ return playStatus(q)[0] === "right"; }).length;
+    document.getElementById("playsCount").textContent = got + " of " + plays.length + " right";
+  }
+  function openPlay(i, scroll){
+    var plays = window.WL_PLAYS, q = plays[i];
+    playIdx = i;
+    if(playMounted) playMounted.destroy();
+    playMounted = window.WLPlayer.mount(document.getElementById("playHost"), q, {
+      cite:function(ref){ return citeHtml(ref, false); },
+      nextLabel: "Next play",
+      onNext:function(){ openPlay((i+1) % plays.length, true); },
+      onAnswer:function(correct){ recordPlayCall(q, correct); renderPlayStrip(); }
+    });
+    renderPlayStrip();
+    var strip = document.getElementById("playStrip"), card = strip.children[i];
+    strip.scrollLeft = card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth)/2;
+    if(scroll){
+      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("playsPanel").scrollIntoView({block:"start", behavior: still ? "auto" : "smooth"});
+    }
+  }
+  function renderPlays(){
+    if(!window.WLPlayer){ document.getElementById("playsPanel").hidden = true; return; }
+    if(playIdx > -1){ renderPlayStrip(); return; }
+    // Open on the first play not yet called right.
+    var first = 0;
+    window.WL_PLAYS.some(function(q, i){ if(playStatus(q)[0] !== "right"){ first = i; return true; } return false; });
+    openPlay(first, false);
+  }
+
   // Scenarios get their own read-through list -- unlike the Rules chapters,
   // there's no separate rulebook-style reference text for them, so "study"
   // here means the question itself with the ruling and citation shown up
@@ -5950,7 +6128,8 @@ window.whistleIqSaveFile = function(filename, data){
     var itemsHtml = "";
     group.forEach(function(q){ itemsHtml += scenarioItemHtml(q); });
     return '<button type="button" class="review-rule-header scenario-group-toggle" id="scenario-'+key+'" data-group="'+key+'" aria-expanded="'+(open?'true':'false')+'">'
-      + '<span class="scenario-group-label">'+label+'</span>'
+      + '<span class="scenario-num" aria-hidden="true">'+(key.indexOf("rule") === 0 ? key.slice(4) : "+")+'</span>'
+      + '<span class="scenario-group-label">'+label.replace(/^Rule \d+ — /, "")+'</span>'
       + '<span class="scenario-group-meta"><span class="scenario-group-count">'+group.length+'</span><span class="chev" aria-hidden="true">&#9656;</span></span>'
       + '</button>'
       + '<div class="scenario-group-body" data-group-body="'+key+'"'+(open?'':' hidden')+'>'
