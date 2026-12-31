@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The third team: crew photos from WhistleLogic referees</title>
+<meta name="description" content="Real basketball officiating crews from real gyms. Send in yours and take your place on the wall.">
+<meta name="theme-color" content="#171410">
+<meta name="referrer" content="strict-origin">
+<meta property="og:title" content="We're the third team.">
+<meta property="og:description" content="Real crews from real gyms. Send in yours.">
+<meta property="og:image" content="https://whistlelogic.com/social-preview.png">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+      :root{
+        --paper:#f3efe6;
+        --card:#fffdf8;
+        --ink:#171410;
+        --muted:#6d6355;
+        --line:#e2dac8;
+        --orange:#c2410c;
+        --orange-dark:#9a3412;
+        --orange-tint:#fbe9dc;
+        --ok:#166534;
+        --ok-tint:#e3f2e4;
+        --err:#b91c1c;
+        --err-tint:#fbe7e4;
+        --warn-tint:#fdf0d3;
+        --warn-ink:#7c4a03;
+        --radius:18px;
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{
+        margin:0;background:var(--paper);color:var(--ink);
+        font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:17px;line-height:1.5;
+      }
+      .stripes{height:10px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,#fff 14px 28px)}
+      .wrap{max-width:1120px;margin:0 auto;padding:0 20px 56px}
+      header{
+        display:flex;align-items:center;justify-content:space-between;gap:16px;
+        padding:20px 0 6px;flex-wrap:wrap;
+      }
+      .wordmark{display:flex;align-items:baseline;gap:12px;text-decoration:none;color:var(--ink)}
+      .wordmark .name{
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:32px;
+        letter-spacing:.01em;line-height:1;
+      }
+      .wordmark .tag{
+        font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:14px;
+        letter-spacing:.14em;text-transform:uppercase;color:var(--orange);
+      }
+      .free-pill{
+        font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:15px;
+        letter-spacing:.1em;text-transform:uppercase;
+        background:var(--ink);color:#fff;border-radius:999px;padding:7px 16px;
+      }
+      .free-pill b{color:#fda25f;font-weight:700}
+
+      .grid{
+        display:grid;gap:28px;margin-top:18px;align-items:start;
+        grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);
+        grid-template-rows:auto 1fr;grid-template-areas:"intro form" "benefits form";
+      }
+      .intro{grid-area:intro}
+      .benefits{grid-area:benefits}
+      .auth{grid-area:form}
+
+      .photo{
+        position:relative;border-radius:var(--radius);overflow:hidden;
+        box-shadow:0 14px 34px rgba(23,20,16,.18);
+      }
+      .photo img{display:block;width:100%;height:340px;object-fit:cover;object-position:center 38%}
+      .photo .shade{
+        position:absolute;inset:0;
+        background:linear-gradient(180deg,rgba(10,8,6,.06) 30%,rgba(10,8,6,.78) 100%);
+      }
+      .photo .caption{position:absolute;left:24px;right:24px;bottom:20px;color:#fff}
+      .photo .caption .kicker{
+        font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:15px;
+        letter-spacing:.16em;text-transform:uppercase;color:#ffb37e;margin:0 0 2px;
+      }
+      h1{
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;
+        font-size:clamp(44px,6vw,64px);line-height:.98;margin:0;letter-spacing:.005em;
+      }
+      .lede{font-size:19px;color:#3d362c;margin:20px 2px 0;max-width:34em}
+      .lede strong{color:var(--ink)}
+
+      .benefits ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:14px}
+      .benefits li{
+        display:flex;gap:14px;align-items:flex-start;background:var(--card);
+        border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+      }
+      .chip{
+        flex:0 0 auto;font-family:"Barlow Condensed",sans-serif;font-weight:700;
+        font-size:14px;letter-spacing:.1em;text-transform:uppercase;
+        background:var(--orange-tint);color:var(--orange-dark);
+        border-radius:8px;padding:4px 10px;margin-top:2px;min-width:74px;text-align:center;
+      }
+      .benefits p{margin:0;color:#3d362c}
+      .benefits p b{color:var(--ink)}
+
+      /* ---------- auth card ---------- */
+      .auth{
+        background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+        box-shadow:0 14px 34px rgba(23,20,16,.10);padding:26px 26px 24px;
+        position:sticky;top:20px;
+      }
+      .auth h2{
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:34px;
+        line-height:1.05;margin:0;
+      }
+      .auth .sub{color:var(--muted);margin:6px 0 0;font-size:16px}
+
+      .tabs{
+        display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:20px;
+        background:#ece5d4;border-radius:12px;padding:4px;
+      }
+      .tabs button{
+        font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:19px;
+        letter-spacing:.06em;text-transform:uppercase;
+        border:0;background:transparent;color:var(--muted);border-radius:9px;
+        padding:10px 8px;cursor:pointer;min-height:44px;
+      }
+      .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+      .tabs button:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+        outline:3px solid rgba(194,65,12,.45);outline-offset:2px;
+      }
+
+      form{margin-top:20px;display:grid;gap:14px}
+      form[hidden]{display:none}
+      .field{display:grid;gap:6px}
+      label{font-weight:600;font-size:15px}
+      label .opt{color:var(--muted);font-weight:500}
+      input,select{
+        font:inherit;font-size:16px;color:var(--ink);background:#fff;
+        border:1.5px solid #cfc4ab;border-radius:11px;padding:12px 14px;width:100%;
+        min-height:48px;
+      }
+      input::placeholder{color:#a2977f}
+      input:focus,select:focus{border-color:var(--orange);outline:none;box-shadow:0 0 0 3px rgba(194,65,12,.18)}
+      .hint{font-size:14px;color:var(--muted);margin:0}
+      .row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+      .linkish{
+        border:0;background:none;padding:6px 2px;cursor:pointer;color:var(--orange-dark);
+        font:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;
+        min-height:36px;
+      }
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:10px;
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;
+        letter-spacing:.07em;text-transform:uppercase;text-decoration:none;
+        border:0;border-radius:12px;padding:14px 20px;cursor:pointer;min-height:54px;width:100%;
+      }
+      .btn-primary{background:var(--orange);color:#fff}
+      .btn-primary:hover{background:var(--orange-dark)}
+      .btn-primary:disabled{opacity:.6;cursor:wait}
+      .btn-google{
+        background:#fff;color:var(--ink);border:1.5px solid #cfc4ab;
+        font-family:"Barlow",sans-serif;font-weight:600;font-size:16px;
+        letter-spacing:0;text-transform:none;min-height:50px;
+      }
+      .btn-google:hover{border-color:var(--ink)}
+      .btn-google:disabled{opacity:.6;cursor:wait}
+      .divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:14px;margin:18px 0 0}
+      .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+      .msg{display:none;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.45;margin-top:16px}
+      .msg.show{display:block}
+      .msg.error{background:var(--err-tint);color:var(--err)}
+      .msg.success{background:var(--ok-tint);color:var(--ok)}
+      .msg.info{background:var(--warn-tint);color:var(--warn-ink)}
+      .fineprint{font-size:14px;color:var(--muted);margin:16px 0 0;text-align:center}
+      .fineprint a{color:var(--orange-dark);font-weight:600}
+      .switch{font-size:15.5px;color:var(--muted);margin:14px 0 0;text-align:center}
+      .switch button{padding:6px 2px}
+
+      .signedin{display:none;margin-top:20px;text-align:center}
+      .signedin.show{display:block}
+      .avatar{
+        width:64px;height:64px;border-radius:50%;margin:0 auto 12px;
+        background:repeating-linear-gradient(90deg,var(--ink) 0 7px,#fff 7px 14px);
+        border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;
+      }
+      .avatar span{
+        background:var(--orange);color:#fff;border-radius:50%;width:38px;height:38px;
+        display:flex;align-items:center;justify-content:center;
+        font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;
+      }
+      .signedin .who{font-weight:700;font-size:19px;margin:0}
+      .signedin .email{color:var(--muted);margin:2px 0 18px;word-break:break-all}
+      .signedin .btn{margin-bottom:10px}
+      .btn-ghost{background:transparent;color:var(--muted);font-size:17px;min-height:44px}
+      .btn-ghost:hover{color:var(--ink)}
+
+      .grid>*{min-width:0}
+      .benefits li p{min-width:0}
+      footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px}
+      footer p{margin:0 0 6px;max-width:62em}
+      footer a{color:var(--orange-dark);font-weight:600}
+
+      @media (max-width:880px){
+        .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "form" "benefits";grid-template-rows:none}
+        .auth{position:static;padding:22px 18px}
+        .photo img{height:290px}
+        .photo .caption{left:18px;right:18px;bottom:16px}
+        .photo .caption .kicker{font-size:13px}
+        h1{font-size:42px}
+        .free-pill{font-size:13px;letter-spacing:.06em;padding:7px 13px}
+        .wordmark .tag{display:none}
+      }
+      @media (prefers-reduced-motion:no-preference){
+        .btn,.tabs button{transition:background .15s ease,border-color .15s ease}
+      }
+    
+      /* ---------- WhistleLogic additions ---------- */
+      [hidden]{display:none !important}
+      body{color-scheme:light;padding-bottom:env(safe-area-inset-bottom)}
+      .stripes{height:calc(10px + env(safe-area-inset-top))}
+      .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+      .two select{padding-right:8px}
+      .tick{display:flex;gap:11px;align-items:flex-start;font-weight:500;font-size:16px;line-height:1.4;cursor:pointer}
+      .tick input{flex:none;width:24px;min-height:0;height:24px;margin:0;padding:0;accent-color:var(--orange)}
+      .tick a,.state a:not(.btn){color:var(--orange-dark);font-weight:600}
+      .btn-google{font-size:17px;min-height:54px;border-color:var(--ink)}
+      .state{margin-top:18px} .state p{margin:0 0 16px} .state .hint{margin:12px 0 0;text-align:center}
+      .avatar{margin:18px auto 0}
+      @media (max-width:380px){ .free-pill{font-size:12px;padding:6px 11px} }
+
+      /* ---------- crew wall ---------- */
+.views{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none;max-width:560px;margin:14px 0 26px}
+.views button{font-size:18px;padding:10px 4px;letter-spacing:.03em}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:clamp(40px,8vw,60px)} .top p{margin:8px 0 0;max-width:36em;color:#3d362c}
+.top .btn{width:auto}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:20px;align-items:start}
+.crew{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.crew .pic{position:relative;aspect-ratio:4/3;background:var(--ink)}
+.crew .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.crew .pic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 11px,#fff 11px 22px)}
+.info{padding:16px 18px 14px}
+.info ul{list-style:none;margin:0 0 12px;padding:0}
+.info li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line)}
+.info li b{font-family:"Barlow Condensed",sans-serif;font-size:23px;line-height:1.15;min-width:0;overflow-wrap:anywhere}
+.info li span{color:var(--orange-dark);font-weight:600;font-size:15px;white-space:nowrap}
+.info p{margin:0;overflow-wrap:anywhere} .info .as{color:var(--muted);font-size:15.5px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.acts .btn{font-size:18px;min-height:48px;padding:10px}
+.btn-no{background:#fff;color:var(--ink);border:1.5px solid #cfc4ab}
+.sheet{max-width:600px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px}
+.sheet h1,.queue h1{font-size:42px}.sheet>p,.queue>p{color:#3d362c;margin:8px 0 0}.queue>p{margin-bottom:20px}
+.drop{position:relative;display:grid;place-items:center;text-align:center;min-height:190px;border:2px dashed #b9ab8c;border-radius:14px;background:#fff;cursor:pointer;overflow:hidden;padding:16px;font-weight:500}
+.drop b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:25px}
+.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.drop:focus-within{outline:3px solid rgba(194,65,12,.45);outline-offset:2px}
+.drop.has{padding:0;border-style:solid}.drop img{width:100%;max-height:380px;object-fit:contain;background:var(--ink);display:block}
+.ref{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:end}
+.ref+.ref{margin-top:10px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;padding:0;margin:4px 0 8px}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.empty p{margin:0}
+.msg{margin:0}.mine{margin-top:34px}.mine h2{font-family:"Barlow Condensed",sans-serif;font-size:32px;margin:0 0 14px}
+.badge{display:inline-block;margin-top:10px;font-weight:600;font-size:15px;color:var(--warn-ink);background:var(--warn-tint);border-radius:7px;padding:3px 10px}.badge.up{color:var(--ok);background:var(--ok-tint)}
+.from{font-size:14px;color:var(--muted);margin-top:8px !important}.acts.one{grid-template-columns:1fr}.empty h2{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1;margin:0 0 8px}.empty .btn{margin-top:16px}
+.note{margin:0 0 18px}.hint a,.down a{color:var(--orange-dark);font-weight:600}.down{margin:26px 0 0;color:var(--muted);font-size:15px}#more{width:auto;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="stripes" aria-hidden="true"></div>
+<div class="wrap">
+<header><a class="wordmark" href="./index.html#home"><span class="name">WhistleLogic</span><span class="tag">Basketball Referee Training</span></a><a class="linkish" href="./index.html#home">Back to training</a></header>
+<div class="tabs views" role="group" aria-label="Crew photos"><button type="button" data-v="wall">The wall</button><button type="button" data-v="send">Send yours</button><button type="button" data-v="queue" id="tabQueue" hidden>Approve <span id="n"></span></button></div>
+<main>
+<p class="msg note" id="note" role="status"></p>
+<section id="wall"><div class="top"><div><h1>The third team</h1><p>Real crews from real gyms. Send in yours and take your place on the wall.</p></div><button class="btn btn-primary" type="button" data-v="send" id="topSend" hidden>Send your crew photo</button></div><div class="wall" id="cards"><p>Loading&hellip;</p></div><button class="btn btn-no" id="more" type="button" hidden>Show more crews</button><p class="down">In a photo and want it down? Email <a href="mailto:hello@whistlelogic.com?subject=Crew%20photo%20takedown">hello@whistlelogic.com</a>.</p></section>
+<section id="send" hidden>
+<div class="empty" id="needIn" hidden><h2>Sign in to send your crew photo</h2><p>It&rsquo;s free and takes a minute. We&rsquo;ll bring you right back here.</p><a class="btn btn-primary" href="join.html" id="toJoin">Sign up or sign in</a></div>
+<div class="sheet" id="sheet" hidden><h1>Send your crew photo</h1><p>We look at every photo before it goes on the wall.</p>
+<form id="f" novalidate>
+<label class="drop" id="drop"><span id="dropText"><b>Add a photo</b>Take one or pick from your phone</span><img id="shot" alt="Your photo" hidden><input type="file" id="file" accept="image/*" aria-label="Crew photo"></label>
+<fieldset><legend>Who&rsquo;s in it, left to right</legend><div id="refs"></div><div class="row-between"><button type="button" class="linkish" id="add">Add another referee</button><button type="button" class="linkish" id="less">Remove last</button></div></fieldset>
+<div class="two"><div class="field"><label for="city">City</label><input id="city" maxlength="60" autocomplete="address-level2"></div><div class="field"><label for="st">State</label><select id="st"><option value="">Choose</option></select></div></div>
+<div class="field"><label for="as">Association</label><input id="as" maxlength="80"></div>
+<label class="tick"><input type="checkbox" id="ok1"><span>Everyone named here is 18 or older and said it&rsquo;s OK to post this photo with their name.</span></label>
+<label class="tick"><input type="checkbox" id="ok2"><span>It&rsquo;s a photo of officials, with no close-ups of players or kids.</span></label>
+<p class="msg error" id="err" role="alert" style="margin:0"></p>
+<button class="btn btn-primary" type="submit" id="go">Send it in</button>
+<p class="hint">Names and photos on the wall are public. You can take yours down anytime. <a href="privacy.html#crews">Privacy policy</a></p>
+</form></div>
+<div class="mine" id="mine" hidden><h2>Your photos</h2><div class="wall" id="myCards"></div></div></section>
+<section id="queue" class="queue" hidden><h1>Waiting on you</h1><p>Only you can see this page. A photo stays private until you approve it.</p><div class="wall" id="pend"></div></section>
+</main>
+<footer><p>WhistleLogic is an independent educational tool and is not affiliated with or endorsed by NFHS. Always consult current official NFHS publications and your state association for authoritative rulings.</p><p><a href="privacy.html">Privacy policy</a></p></footer>
+</div>
+<script src="account.js?v=182"></script>
+<script>
+{
+const $ = id => document.getElementById(id), A = window.WLAccount, N = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",Other:"Outside the US"};
+for(const k in N) $("st").add(new Option(N[k], k));
+const el = (t, c, x) => { const e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; };
+const yrs = n => n === 0 ? "First year" : n + (n === 1 ? " year" : " years");
+const note = (t, kind) => { $("note").textContent = t || ""; $("note").className = "msg note " + (kind || "error") + (t ? " show" : ""); };
+const say = t => { $("err").textContent = t; $("err").classList.toggle("show", !!t); };
+const LOST = "Couldn't reach WhistleLogic. Check your connection and try again.";
+
+/* kind: "wall" (public), "mine" or "queue" (private photos need the sign-in to load) */
+function card(c, kind){
+  const a = el("article", "crew"), p = el("div", "pic"), i = el("img"), d = el("div", "info"), u = el("ul");
+  i.alt = "Crew photo: " + c.refs.map(r => r[0]).join(", "); i.loading = "lazy";
+  if(c.live) i.src = A.crewUrl(c.id);
+  else A.crewPhoto(c.id).then(b => { if(b){ i.onload = () => URL.revokeObjectURL(i.src); i.src = URL.createObjectURL(b); } });
+  p.append(i);
+  for(const r of c.refs){ const l = el("li"); l.append(el("b", "", r[0]), el("span", "", yrs(r[1]))); u.append(l); }
+  d.append(u, el("p", "", c.city + (c.state === "Other" ? "" : ", " + N[c.state])), el("p", "as", c.assoc));
+  if(kind === "queue") d.append(el("p", "from", "Sent by " + c.from));
+  if(kind === "mine") d.append(el("span", "badge" + (c.live ? " up" : ""), c.live ? "On the wall" : "Waiting for approval"));
+  const boss = kind === "wall" && A.user() && A.user().admin;
+  if(kind !== "wall" || boss){
+    const r = el("div", "acts" + (kind === "queue" ? "" : " one"));
+    const act = (label, cls, path, ask, done) => { const b = el("button", "btn " + cls, label); b.type = "button";
+      b.onclick = () => { if(ask && b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = ask; setTimeout(() => { b.dataset.sure = ""; b.textContent = label; }, 5000); return; }
+        r.querySelectorAll("button").forEach(x => x.disabled = true); note("");
+        A.call(path, {id:c.id}).then(x => { if(x.ok2 || x.status === 404){ a.remove(); note(done, "success"); refresh(kind); } else throw 0; }).catch(() => { r.querySelectorAll("button").forEach(x => x.disabled = false); note(LOST); scrollTo(0, 0); }); };
+      r.append(b); };
+    if(kind === "queue") act("Approve", "btn-primary", "/crews/approve", "", "Approved. It's on the wall.");
+    act(kind === "queue" ? "Don\u2019t post" : "Take it down", "btn-no", "/crews/remove", "Tap again to delete", "Photo deleted.");
+    d.append(r);
+  }
+  a.append(p, d); return a;
+}
+let last = 0;
+function loadWall(more){
+  return A.call("/crews", more ? {before:last} : {}).then(d => {
+    if(!d.ok2) throw 0;
+    const cards = d.crews.map(c => card(c, "wall"));
+    if(more) $("cards").append(...cards); else $("cards").replaceChildren(...cards);
+    if(d.crews.length) last = d.crews[d.crews.length - 1].at;
+    $("more").hidden = !d.more; $("topSend").hidden = !$("cards").children.length;
+    if(!$("cards").children.length){ const e = el("div", "empty"), b = el("button", "btn btn-primary", "Send your crew photo"); b.type = "button"; b.onclick = () => go("send"); e.append(el("h2", "", "Be the first crew on the wall"), el("p", "", "Next game, get a photo with your partners before tip-off."), b); $("cards").append(e); }
+  }).catch(() => { if(!more) $("cards").replaceChildren(el("p", "", LOST)); else note(LOST); });
+}
+function loadMine(){
+  if(!A.user()) return;
+  A.call("/crews/mine").then(d => { if(!d.ok2) return; $("mine").hidden = !d.crews.length; $("myCards").replaceChildren(...d.crews.map(c => card(c, "mine"))); }).catch(() => {});
+}
+function loadQueue(){
+  if(!A.user()) return Promise.resolve();
+  return A.call("/crews/queue").then(d => {
+    if(d.status === 403){ $("tabQueue").hidden = true; return; }
+    if(!d.ok2) throw 0;
+    $("tabQueue").hidden = false; $("n").textContent = d.crews.length ? "(" + d.crews.length + ")" : "";
+    $("pend").replaceChildren(...d.crews.map(c => card(c, "queue")));
+    if(!d.crews.length){ const e = el("div", "empty"); e.append(el("p", "", "All caught up. New photos will show up here.")); $("pend").append(e); }
+  }).catch(() => { $("pend").replaceChildren(el("p", "", LOST)); });
+}
+function refresh(kind){ if(kind !== "wall" || !$("cards").children.length) loadWall(); if(kind !== "queue") loadMine(); if(A.user() && A.user().admin) loadQueue(); }
+function gate(){ const u = !!A.user(); $("needIn").hidden = u; $("sheet").hidden = !u; if(!u) $("mine").hidden = true; }
+function go(v, keep){
+  if(!keep) note("");
+  for(const s of ["wall", "send", "queue"]) $(s).hidden = s !== v;
+  document.querySelectorAll(".views button").forEach(b => { b.setAttribute("aria-selected", b.dataset.v === v); b.setAttribute("aria-pressed", b.dataset.v === v); });
+  history.replaceState(null, "", v === "wall" ? location.pathname : "#" + v); gate(); scrollTo(0, 0);
+}
+document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => go(b.dataset.v)));
+$("more").onclick = () => loadWall(true);
+$("toJoin").onclick = () => { try{ sessionStorage.setItem("wlNext", "crews"); }catch(e){} };
+
+function btns(){ const n = $("refs").children.length; $("less").hidden = n < 2; $("add").hidden = n > 5; }
+function addRef(){
+  const n = $("refs").children.length + 1, r = el("div", "ref");
+  for(const [k, t] of [["name", "Referee " + n], ["yrs", "Years"]]){
+    const f = el("div", "field"), l = el("label", "", t), i = el("input", k); i.id = k + n; l.htmlFor = i.id;
+    if(k === "yrs"){ i.inputMode = "numeric"; i.maxLength = 2; i.setAttribute("aria-label", "Years officiating, referee " + n); } else { i.maxLength = 60; i.placeholder = "First and last name"; }
+    f.append(l, i); r.append(f);
+  }
+  $("refs").append(r); btns();
+}
+$("add").onclick = addRef; $("less").onclick = () => { $("refs").lastChild.remove(); btns(); };
+
+/* Shrinking the photo here also drops the location and camera details phones hide in it. */
+let pic = null;
+const blob = (c, q) => new Promise(ok => c.toBlob(ok, "image/jpeg", q));
+$("file").onchange = () => {
+  const f = $("file").files[0]; if(!f) return;
+  const u = URL.createObjectURL(f), i = new Image();
+  const bad = () => { URL.revokeObjectURL(u); say("That file didn't open as a photo. Try a different one."); };
+  i.onerror = bad;
+  i.onload = async () => {
+    let side = 1280, b = null;
+    for(let t = 0; t < 6; t++){
+      const k = Math.min(1, side / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k));
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
+      b = await blob(c, t ? .72 : .82); if(b && b.size < 380 * 1024) break; side *= .8;
+    }
+    if(!b || b.size > 390 * 1024) return bad();
+    URL.revokeObjectURL(u); pic = b;
+    const s = URL.createObjectURL(b); $("shot").onload = () => URL.revokeObjectURL(s); $("shot").src = s;
+    $("shot").hidden = false; $("dropText").hidden = true; $("drop").classList.add("has"); say("");
+  };
+  i.src = u;
+};
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const refs = [...$("refs").children].map(r => [r.querySelector(".name").value.trim(), r.querySelector(".yrs").value.trim()]);
+  const city = $("city").value.trim(), assoc = $("as").value.trim();
+  if(!pic) return say("Add a photo first.");
+  if(refs.some(r => !r[0])) return say("Add a name for each referee, or remove the extra line.");
+  if(refs.some(r => !/^\d{1,2}$/.test(r[1]) || +r[1] > 70)) return say("Add years officiating for each referee. Use 0 for a first-year.");
+  if(!city || !$("st").value || !assoc) return say("Fill in the city, state and association.");
+  if(!$("ok1").checked || !$("ok2").checked) return say("Check both boxes before you send it.");
+  const body = new FormData();
+  body.append("info", JSON.stringify({refs:refs.map(r => [r[0], +r[1]]), city, state:$("st").value, assoc, agree:true}));
+  body.append("photo", pic, "crew.jpg");
+  say(""); $("go").disabled = true; $("go").textContent = "Sending\u2026";
+  A.call("/crews/send", body).then(d => {
+    if(d.status === 401) return go("send");
+    if(!d.ok2) return say(d.error === "waiting" ? "You already have 3 photos waiting for approval. Send more once those are up." : d.error === "full" ? "The wall is full right now. Email hello@whistlelogic.com and we'll make room." : "That didn't go through. Please try again.");
+    e.target.reset(); pic = null; $("shot").hidden = true; $("dropText").hidden = false; $("drop").classList.remove("has"); $("refs").replaceChildren(); addRef(); addRef();
+    note("Got it. Your crew goes on the wall once it's approved.", "success"); scrollTo(0, 0); loadMine(); if(A.user().admin) loadQueue();
+  }).catch(() => say(LOST)).then(() => { $("go").disabled = false; $("go").textContent = "Send it in"; });
+});
+addRef(); addRef();
+const want = location.hash.slice(1);
+go(want === "send" ? "send" : "wall");
+A.ready.then(on => {
+  if(!on){ $("cards").replaceChildren(el("p", "", LOST)); return; }
+  loadWall(); loadMine();
+  if(A.user()) loadQueue().then(() => { if(want === "queue" && !$("tabQueue").hidden) go("queue"); });
+});
+}
+</script>
+</body>
+</html>

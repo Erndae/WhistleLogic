@@ -13,9 +13,10 @@ function b64u(buf){ return btoa(String.fromCharCode.apply(null, new Uint8Array(b
 
 /* Every call is a POST, so the offline cache in sw.js never stores account data. */
 function api(path, body, keep){
-  var a = acct(), h = {"Content-Type":"application/json"};
+  var a = acct(), h = {}, form = body instanceof FormData;
+  if(!form) h["Content-Type"] = "application/json";
   if(a) h.Authorization = "Bearer " + a.token;
-  return fetch(cfg.apiUrl.replace(/\/+$/, "") + path, {method:"POST", headers:h, body:JSON.stringify(body || {}), keepalive:!!keep}).then(function(r){
+  return fetch(cfg.apiUrl.replace(/\/+$/, "") + path, {method:"POST", headers:h, body:form ? body : JSON.stringify(body || {}), keepalive:!!keep}).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(d){ d.status = r.status; d.ok2 = r.ok; return d; });
   });
 }
@@ -133,6 +134,10 @@ window.WLAccount = {
       return api("/signout").then(function(d){ if(!d.ok2) return false; write(KEY, null); tell(); return true; });
     }).catch(function(){ return false; });
   },
+  /* crew photo wall */
+  call:function(path, body){ return api(path, body).then(function(d){ if(d.status === 401 && acct()) expired(); return d; }); },
+  crewUrl:function(id){ return cfg.apiUrl.replace(/\/+$/, "") + "/crew/" + id + ".jpg"; },
+  crewPhoto:function(id){ var a = acct(); return fetch(cfg.apiUrl.replace(/\/+$/, "") + "/crews/photo", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + (a && a.token)}, body:JSON.stringify({id:id})}).then(function(r){ return r.ok ? r.blob() : null; }).catch(function(){ return null; }); },
   remove:function(){ return api("/delete").then(function(d){ if(!d.ok2) return false; write(KEY, null); tell(); return true; }).catch(function(){ return false; }); }
 };
 })();

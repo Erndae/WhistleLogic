@@ -1374,6 +1374,7 @@
   .third-team > div{ position:relative; z-index:2; padding:20px 18px 22px; }
   .third-team h2{ margin:0 0 8px; font-size:clamp(1.9rem,8vw,2.6rem); line-height:1.05; text-transform:none; letter-spacing:0; color:#fff; }
   .third-team p{ margin:0; max-width:34em; font-size:1.04rem; line-height:1.5; color:#F1ECE4; }
+  .third-go{ display:inline-block; margin-top:14px; padding:11px 18px; border-radius:9px; background:#B8480F; color:#fff; font:600 1.06rem/1.25 'Oswald',sans-serif; text-decoration:none; }
   .acct-join{ display:flex; align-items:center; justify-content:center; text-decoration:none; text-align:center; margin:0 0 10px; }
   .acct-join[hidden], .acct-card[hidden]{ display:none; }
   #welcomeDismissBtn{ width:100%; }
@@ -1584,6 +1585,7 @@
       <div>
         <h2 id="thirdTeamTitle">We&rsquo;re the third team.</h2>
         <p>Two teams come to win. The third comes to get it right. We&rsquo;re a family of officials with one goal: a fair, safe game, every time we step on the floor.</p>
+        <a class="third-go" id="crewLink" href="crews.html">Crew photos</a>
       </div>
     </section>
     <section class="panel" id="homeWhyMattersView">
@@ -2247,11 +2249,11 @@ window.whistleIqSaveFile = function(filename, data){
 </script>
 
 <script src="plays.js?v=179"></script>
-<script src="account.js?v=179"></script>
+<script src="account.js?v=182"></script>
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "181";
+  var APP_VERSION = "182";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -6756,6 +6758,9 @@ window.whistleIqSaveFile = function(filename, data){
       $id("welcomeDismissBtn").className = info ? "btn-primary" : "btn-secondary";
       $id("welcomeDismissBtn").textContent = info ? "Let\u2019s get started" : "Skip for now";
       $id("dataWhere").textContent = info ? "Your progress is saved to your account and on this device." : "Your progress and missed-questions bank are saved in this browser only.";
+      var wait = info && info.user.admin && info.user.waiting;
+      $id("crewLink").textContent = wait ? "Crew photos: " + wait + " waiting for you" : "Crew photos";
+      $id("crewLink").href = wait ? "crews.html#queue" : "crews.html";
       $id("acctTitle").textContent = info ? "Hi, " + info.user.first : "Your account";
       if(info){
         $id("acctEmail").textContent = info.user.email;
@@ -6792,7 +6797,7 @@ window.whistleIqSaveFile = function(filename, data){
         }});
       });
       $id("acctDeleteBtn").addEventListener("click", function(){
-        showConfirm({title:"Delete your account?", body:"This permanently deletes your sign-up details and saved progress from WhistleLogic's server. Progress on this device stays. It can't be undone.", okLabel:"Delete account", onConfirm:function(){
+        showConfirm({title:"Delete your account?", body:"This permanently deletes your sign-up details, saved progress and crew photos from WhistleLogic's server. Progress on this device stays. It can't be undone.", okLabel:"Delete account", onConfirm:function(){
           A.remove().then(function(ok){ draw(A.info(), ok ? "Your account is deleted." : "Couldn't delete it. Check your connection and try again."); });
         }});
       });

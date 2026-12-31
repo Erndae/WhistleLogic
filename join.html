@@ -260,7 +260,7 @@
       <div class="state" id="done" hidden style="text-align:center">
         <div class="avatar" aria-hidden="true"><span id="initial"></span></div>
         <h2 id="doneTitle" style="margin:12px 0 8px"></h2><p id="doneText"></p>
-        <a class="btn btn-primary" href="./index.html#home">Start training</a>
+        <a id="doneGo" class="btn btn-primary" href="./index.html#home">Start training</a>
       </div>
       <div id="account" hidden>
         <h2 id="formTitle">Create your free account</h2>
@@ -297,7 +297,7 @@
   </main>
   <footer><p>WhistleLogic is an independent educational tool and is not affiliated with or endorsed by NFHS. Always consult current official NFHS publications and your state association for authoritative rulings.</p><p><a href="privacy.html">Privacy policy</a></p></footer>
 </div>
-<script src="account.js?v=179"></script>
+<script src="account.js?v=182"></script>
 <script>
 {
   const $ = id => document.getElementById(id), A = window.WLAccount;
@@ -312,6 +312,8 @@
   const welcome = (u, fresh) => {
     $("skip").hidden = true; show("done"); $("initial").textContent = Array.from(u.first)[0].toUpperCase();
     $("doneTitle").textContent = (fresh ? "Welcome to the third team, " : "Welcome back, ") + u.first + ".";
+    let next = ""; try{ next = sessionStorage.getItem("wlNext"); sessionStorage.removeItem("wlNext"); }catch(e){}
+    if(next === "crews"){ $("doneGo").href = "crews.html#send"; $("doneGo").textContent = "Send your crew photo"; }
     $("doneText").textContent = "Your progress will save to " + u.email + " and follow you to any device you sign in on.";
   };
   const trade = profile => A.finish(code, profile).then(d => {
