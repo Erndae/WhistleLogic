@@ -1282,6 +1282,91 @@
   #pageDiagrams .preset-card svg{height:min(41svh,410px)}
   @media(max-width:600px){#pageDiagrams .cdb-root.court-training{padding:12px}}
   </style>
+<style>
+  /* ---------- Learn: picture tiles, chapter pages, signal check, season opener ---------- */
+  #rulesSubNav, #manualSubNav, #learnSubNav{ display:flex; width:100%; }
+  #rulesSubNav button, #manualSubNav button{ flex:1 1 auto; min-height:44px; }
+  #reviewView, #manualIntroView{ background:none; border:0; box-shadow:none; padding:0; }
+  .rule-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .rule-tile{ position:relative; display:flex; flex-direction:column; justify-content:flex-end; aspect-ratio:1/1.12; padding:12px; border:0; border-radius:14px; overflow:hidden; background:#173A5E; color:#fff; text-align:left; cursor:pointer; box-shadow:var(--shadow); }
+  .rule-tile img, .chap-hero img, .fy-hero img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 12%; }
+  .rule-tile::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(12,16,17,0) 34%,rgba(12,16,17,.93) 78%); }
+  .rule-tile > *:not(img){ position:relative; z-index:1; }
+  .rule-tile:active{ transform:scale(.975); }
+  .rule-tile .n{ position:absolute !important; left:0; top:0; min-width:44px; padding:5px 10px 7px; border-radius:0 0 12px 0; background:#FF7A33; color:#1A0D04; font:700 1.55rem/1.1 'Oswald',sans-serif; text-align:center; }
+  .rule-tile b{ font:600 1.08rem/1.15 'Oswald',sans-serif; }
+  .rule-tile small{ font-size:.8rem; color:#D5DCDD; margin-top:4px; }
+  .rule-tile .meter{ height:4px; border-radius:4px; background:rgba(255,255,255,.28); margin-top:8px; overflow:hidden; }
+  .rule-tile .meter i{ display:block; height:100%; background:#FF7A33; }
+  .learn-note{ margin:16px 2px 0; font-size:.86rem; line-height:1.45; color:var(--ink-dim); }
+  .chap-hero{ position:relative; display:flex; flex-direction:column; justify-content:flex-end; min-height:210px; padding:16px; border-radius:14px 14px 0 0; overflow:hidden; background:#173A5E; color:#fff; }
+  .chap-hero::after, .fy-hero::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(12,16,17,.92) 12%,rgba(12,16,17,.5) 58%,rgba(12,16,17,.05)); }
+  .chap-hero img{ left:auto; right:0; width:58%; }
+  .chap-hero > *:not(img){ position:relative; z-index:1; }
+  .chap-back{ align-self:flex-start; margin-bottom:auto; min-height:44px; padding:0 14px 0 10px; border:1px solid rgba(255,255,255,.55); border-radius:999px; background:rgba(12,16,17,.6); color:#fff; font-weight:600; font-size:.88rem; cursor:pointer; }
+  .chap-hero .big{ font:700 3.4rem/1 'Oswald',sans-serif; color:#FF7A33; margin-top:14px; }
+  .chap-hero h2{ margin:2px 0 0; font-size:1.55rem; line-height:1.12; text-transform:none; letter-spacing:0; max-width:11em; }
+  .chap-test{ margin:0 0 6px !important; border-radius:0 0 14px 14px; display:flex; justify-content:space-between; align-items:center; text-align:left; padding:14px 18px; }
+  .chap-test::after{ content:"\2192"; font:1.3rem/1 sans-serif; }
+  .chap-stat{ margin:10px 2px 12px; font-size:.88rem; color:var(--ink-dim); }
+  .sec-card{ border:1px solid var(--line); border-radius:11px; background:var(--surface); margin-bottom:8px; }
+  .sec-card summary{ list-style:none; display:flex; align-items:center; gap:12px; min-height:58px; padding:8px 14px 8px 8px; cursor:pointer; font-weight:600; line-height:1.3; }
+  .sec-card summary::-webkit-details-marker{ display:none; }
+  .sec-card .num{ flex:none; min-width:54px; padding:9px 6px; border-radius:7px; background:var(--accent-soft); color:var(--accent); font:700 1rem/1.1 'Oswald',sans-serif; text-align:center; }
+  .sec-card .t{ flex:1; min-width:0; }
+  .sec-card summary::after{ content:""; flex:none; width:8px; height:8px; border:solid var(--ink-dim); border-width:0 2px 2px 0; transform:rotate(45deg) translate(-2px,-2px); transition:transform .15s; }
+  .sec-card[open]{ border-color:var(--accent); }
+  .sec-card[open] summary::after{ transform:rotate(225deg) translate(-2px,-2px); }
+  .sec-card[open] .num{ background:var(--accent); color:var(--accent-ink); }
+  .sec-card p{ margin:0; padding:4px 16px 16px; line-height:1.6; }
+  .sec-group{ margin:22px 2px 10px; font:600 1.15rem/1.2 'Oswald',sans-serif; }
+  .chap-next{ margin-top:14px; }
+  .sigcheck{ padding:0; overflow:hidden; margin:16px 0 18px; }
+  .sigcheck-top{ position:relative; background:#0F2F6B; height:250px; }
+  .sigcheck-top img{ width:100%; height:100%; object-fit:cover; object-position:50% 8%; display:block; }
+  .sigcheck-top h2{ position:absolute; left:0; bottom:0; margin:0; padding:8px 16px 8px 14px; background:#14181A; color:#fff; border-radius:0 12px 0 0; font-size:1.3rem; text-transform:none; letter-spacing:0; }
+  .sigcheck-top span{ position:absolute; right:10px; top:10px; padding:5px 11px; border-radius:999px; background:#14181A; color:#fff; font-weight:700; font-size:.82rem; }
+  .sigcheck-body{ padding:14px; }
+  .sigcheck-body .opts{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .sigcheck-body .opts button{ min-height:58px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; background:var(--surface-raised); color:var(--ink); font-weight:600; font-size:.92rem; line-height:1.25; cursor:pointer; }
+  .sigcheck-body .opts .right{ background:#1F7A4D; border-color:#1F7A4D; color:#fff; }
+  .sigcheck-body .opts .wrong{ background:#B3243A; border-color:#B3243A; color:#fff; }
+  .sigcheck-foot{ display:flex; align-items:center; gap:12px; justify-content:space-between; margin-top:12px; }
+  .sigcheck-foot p{ margin:0; font-weight:600; line-height:1.35; }
+  .sigcheck-foot .btn-primary{ margin:0; width:auto; flex:none; padding:0 18px; min-height:46px; }
+  #manualIntroView .btn-secondary{ width:100%; }
+  .fy-hero{ position:relative; overflow:hidden; border:0; border-radius:14px; background:#173A5E; color:#fff; padding:18px 16px 16px; }
+  .fy-hero img{ left:auto; right:0; width:60%; }
+  .fy-hero > *:not(img){ position:relative; z-index:1; }
+  .fy-hero h2{ font-size:1.9rem; line-height:1.08; text-transform:none; letter-spacing:0; margin:0 0 8px; max-width:7em; }
+  .fy-hero p{ margin:0 0 20px; max-width:17em; line-height:1.45; }
+  .fy-hero .fy-progress-label{ color:#fff; }
+  .fy-steps{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .fy-steps button{ min-height:48px; border:2px solid rgba(255,255,255,.6); border-radius:9px; background:rgba(12,16,17,.72); color:#fff; font:700 1.25rem/1 'Oswald',sans-serif; cursor:pointer; }
+  .fy-steps .now{ background:#FF7A33; border-color:#FF7A33; color:#1A0D04; }
+  .fy-steps .done{ background:#1F7A4D; border-color:#1F7A4D; }
+  .fy-day{ overflow:hidden; }
+  .fy-day > summary{ padding:0 14px 0 0; min-height:84px; }
+  .fy-pic{ flex:none; position:relative; width:78px; align-self:stretch; min-height:84px; background:#173A5E; overflow:hidden; }
+  .fy-pic img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 10%; }
+  .fy-pic .fy-num{ position:absolute; left:6px; bottom:6px; }
+  .fy-title{ font-size:1.06rem; }
+  /* some signal photos carry a pale strip down one edge: zoom past it */
+  .rule-tile img, .chap-hero img, .fy-hero img, .fy-pic img{ transform:scale(1.16); transform-origin:78% 18%; }
+  .rule-tile[data-chapter="rule1"] img, .chap-hero img[src="courtside.webp"]{ transform:none; object-position:62% 50%; }
+  .chap-hero, .fy-hero{ background:#10181C; }
+  .chap-hero img, .fy-hero img{ -webkit-mask-image:linear-gradient(90deg,transparent 14%,#000 52%); mask-image:linear-gradient(90deg,transparent 14%,#000 52%); }
+  .chap-hero::after, .fy-hero::after{ background:linear-gradient(90deg,rgba(12,16,17,.75),rgba(12,16,17,0) 70%); }
+  .chap-hero img, .fy-hero img{ width:66%; }
+  .fy-hero p{ max-width:12.5em; }
+  .sigcheck-top{ overflow:hidden; border-radius:13px 13px 0 0; height:330px; background:#10181C; }
+  /* the whole signal has to show, hands included; the clip trims the pale edge strip */
+  .sigcheck-top img{ width:auto; max-width:100%; margin:0 auto; object-fit:contain; transform:none; clip-path:inset(0 1.5% 1.5% 6%); }
+  #signalCheck{ background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+  #pageLearn .sec-group{ text-transform:none; letter-spacing:0; }
+  #rulesSubNav, #manualSubNav{ width:100%; transform:none; }
+  @media (prefers-reduced-motion: reduce){ .rule-tile:active{ transform:none; } .sec-card summary::after{ transition:none; } }
+</style>
 </head>
 <body>
 <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
@@ -1495,11 +1580,12 @@
   </div>
 
   <div id="pageFirstYear" hidden>
-    <section class="panel fy-head">
-      <h2>First-Year Crash Course</h2>
-      <p class="hint" style="margin:-6px 0 14px;">Five short days to get ready before your first game. Each day: read the key rules, learn the signals, take a quick quiz, then mark the day done. Everything here comes from the rules, case plays and Officials Manual already in WhistleLogic.</p>
+    <section class="panel fy-head fy-hero">
+      <img src="signal-10.jpg" alt="">
+      <h2>First-year crash course</h2>
+      <p>Five short days to get you ready for your first game.</p>
       <div class="fy-progress-label" id="fyProgressLabel">0 of 5 days done</div>
-      <div class="fy-bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-labelledby="fyProgressLabel"><div class="fy-bar-fill" id="fyBarFill"></div></div>
+      <div class="fy-steps" id="fySteps" role="group" aria-label="Go to a day"></div>
     </section>
     <div id="fyDone" class="panel fy-complete" hidden></div>
     <div id="fyDays"></div>
@@ -1507,7 +1593,7 @@
   </div>
 
   <div id="pageRules">
-    <div class="seg" id="rulesSubNav" style="margin-bottom:18px;">
+    <div class="seg" id="rulesSubNav" style="margin-bottom:16px;">
       <button data-rsub="study" aria-pressed="true">Study</button>
       <button data-rsub="test" aria-pressed="false">Test</button>
     </div>
@@ -1515,21 +1601,6 @@
   <!-- STUDY SUB-VIEW -->
   <div id="pageStudy">
     <section class="panel" id="reviewView">
-      <div class="review-head">
-        <h2>Rule book</h2>
-      </div>
-      <p class="hint" style="margin-top:-10px; margin-bottom:16px;">Section-by-section summaries from the NFHS rule book, organized by chapter.</p>
-      <div class="queue-note" style="margin-top:0; margin-bottom:16px;">
-        <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5v4l2.6 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        <span>These are paraphrased summaries and citations, not word-for-word rule text. Use this alongside your official rule book &mdash; don&rsquo;t rely on it as the verbatim source.</span>
-      </div>
-
-      <button type="button" class="field-label search-filter-toggle" id="reviewJumpToggle" aria-expanded="false" aria-controls="reviewJumpChips">
-        <span>Jump to a rule</span>
-        <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <div class="chip-grid" id="reviewJumpChips" style="margin-bottom:18px;" hidden></div>
-
       <div id="reviewList"></div>
     </section>
   </div>
@@ -1628,31 +1699,26 @@
   <!-- MANUAL SUB-VIEW -->
   <div id="pageManual" hidden>
     <section class="panel" id="manualIntroView">
-      <h2>Officials Manual</h2>
-      <p class="hint" style="margin:0 0 16px;">Covers Part 1 &mdash; Officiating Principles, Part 2 &mdash; Terminology, and Part 3 &mdash; Signals &mdash; of the NFHS Basketball Officials Manual. See the Home tab for why officiating matters.</p>
-      <div class="queue-note" style="margin-top:0; margin-bottom:18px;">
-        <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5v4l2.6 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        <span>These are paraphrased summaries and citations, not word-for-word manual text. Use this alongside your official Officials Manual &mdash; don&rsquo;t rely on it as the verbatim source.</span>
-      </div>
       <div class="seg" id="manualSubNav">
         <button data-msub="study" aria-pressed="true">Study</button>
         <button data-msub="terminology" aria-pressed="false">Terminology</button>
         <button data-msub="test" aria-pressed="false">Test</button>
         <button data-msub="signals" aria-pressed="false">Signals</button>
       </div>
+      <div class="panel sigcheck" id="signalCheck"></div>
     </section>
 
     <!-- MANUAL STUDY SUB-VIEW -->
     <section class="panel" id="manualStudyView">
-      <h2>Part 1 &mdash; Officiating Principles</h2>
-      <p class="hint" style="margin-top:-10px; margin-bottom:16px;">Paraphrased section-by-section summaries from Part 1 of the officials manual.</p>
+      <h2 style="text-transform:none;letter-spacing:0;margin-bottom:6px;">Part 1: Officiating principles</h2>
+      <p class="learn-note" style="margin:0 0 6px;">Tap a card to read it. Paraphrased summaries, so keep your official manual handy.</p>
       <div id="manualStudyList"></div>
     </section>
 
     <!-- MANUAL TERMINOLOGY SUB-VIEW -->
     <section class="panel" id="manualTerminologyView" hidden>
-      <h2>Part 2 &mdash; Terminology</h2>
-      <p class="hint" style="margin-top:-10px; margin-bottom:16px;">Definitions of the officiating mechanics terms used throughout the manual, in alphabetical order. Terms marked "Crew-of-three term" only apply when working with three officials.</p>
+      <h2 style="text-transform:none;letter-spacing:0;margin-bottom:6px;">Part 2: Terminology</h2>
+      <p class="learn-note" style="margin:0 0 6px;">The mechanics terms used in the manual, A to Z. &ldquo;Crew-of-three term&rdquo; means it only applies with three officials.</p>
       <div id="manualTerminologyList"></div>
     </section>
 
@@ -2146,7 +2212,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "177";
+  var APP_VERSION = "178";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -3541,7 +3607,7 @@ window.whistleIqSaveFile = function(filename, data){
     pageTestEl.hidden = (name !== "test");
     if(name === "study"){
       clearQuizTimer();
-      renderReviewJumpChips(); renderReviewList();
+      renderReviewList();
     } else if(!menuView.hidden){
       renderCatChips(); renderQueueNote();
     }
@@ -3581,6 +3647,7 @@ window.whistleIqSaveFile = function(filename, data){
     if(name === "manual"){
       renderManualStudyList();
       renderManualSignalsList();
+      if(!document.getElementById("signalCheck").innerHTML) nextSignalCheck();
       if(!manualMenuViewEl.hidden){ renderManualCatChips(); renderManualQueueNote(); }
     }
     updateStatRowVisibility();
@@ -3706,14 +3773,15 @@ window.whistleIqSaveFile = function(filename, data){
     });
     return h + '</div>';
   }
+  var FY_PICS = {1:"signal-01.jpg", 2:"signal-22.jpg", 3:"signal-33.jpg", 4:"signal-06.jpg", 5:"courtside.webp"};
   function fyDayHtml(d, open){
     var fy = state.firstYear;
     var done = !!fy.days[d.n];
     var best = fy.scores[d.n];
-    var meta = (done ? "Done" : "Not started yet") + (typeof best === "number" ? " · best quiz " + best + "%" : "");
+    var meta = (done ? "Done" : "Not done yet") + (typeof best === "number" ? " · best quiz " + best + "%" : "");
     var h = '<details class="fy-day'+(done?' is-done':'')+'" data-day="'+d.n+'"'+(open?' open':'')+'>';
-    h += '<summary><span class="fy-num" aria-hidden="true">'+(done?'✓':d.n)+'</span>'
-      + '<span class="fy-title-wrap"><span class="fy-title">Day '+d.n+' — '+escapeHtml(d.title)+'</span><span class="fy-meta">'+escapeHtml(meta)+'</span></span>'
+    h += '<summary><span class="fy-pic" aria-hidden="true"><img src="'+FY_PICS[d.n]+'" alt="" loading="lazy"><span class="fy-num">'+(done?'✓':d.n)+'</span></span>'
+      + '<span class="fy-title-wrap"><span class="fy-title">'+escapeHtml(d.title)+'</span><span class="fy-meta">Day '+d.n+' · '+escapeHtml(meta)+'</span></span>'
       + '<svg class="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>';
     h += '<div class="fy-body"><p class="fy-goal"><strong>Goal:</strong> '+escapeHtml(d.goal)+'</p>';
     d.groups.forEach(function(g){
@@ -3765,8 +3833,12 @@ window.whistleIqSaveFile = function(filename, data){
     daysEl.innerHTML = html;
     var done = fyDoneCount();
     document.getElementById("fyProgressLabel").textContent = done + " of " + FY_DAYS.length + " days done";
-    document.getElementById("fyBarFill").style.width = (100 * done / FY_DAYS.length) + "%";
-    document.querySelector("#pageFirstYear .fy-bar").setAttribute("aria-valuenow", String(done));
+    var nowDay = null;
+    document.getElementById("fySteps").innerHTML = FY_DAYS.map(function(d){
+      var isDone = !!fy.days[d.n], isNow = !isDone && nowDay === null;
+      if(isNow) nowDay = d.n;
+      return '<button type="button" class="'+(isDone ? "done" : (isNow ? "now" : ""))+'" data-fy-go="'+d.n+'" aria-label="Day '+d.n+(isDone ? ", done" : (isNow ? ", up next" : ""))+'">'+(isDone ? "\u2713" : d.n)+'</button>';
+    }).join("");
     var doneEl = document.getElementById("fyDone");
     if(done === FY_DAYS.length){
       doneEl.hidden = false;
@@ -3798,6 +3870,13 @@ window.whistleIqSaveFile = function(filename, data){
     var root = document.getElementById("pageFirstYear");
     if(!root) return;
     root.addEventListener("click", function(e){
+      var go = e.target.closest("[data-fy-go]");
+      if(go){
+        var dayEl = root.querySelector('details[data-day="'+go.getAttribute("data-fy-go")+'"]');
+        dayEl.open = true;
+        dayEl.scrollIntoView({block:"start"});
+        return;
+      }
       var t = e.target;
       var sig = t.closest(".signal-card");
       if(sig){ openSignalLightbox(Number(sig.getAttribute("data-signal-num"))); return; }
@@ -5237,6 +5316,34 @@ window.whistleIqSaveFile = function(filename, data){
     if(e.key === "Escape" && !signalLightboxOverlayEl.hidden) closeSignalLightbox();
   });
 
+  /* Signal check: a quick "name the signal" warm-up. Just for fun, so it
+     never touches saved stats or the missed bank. */
+  var sigNow = null, sigStreak = 0;
+  function nextSignalCheck(){
+    var last = sigNow && sigNow.num;
+    sigNow = shuffle(SIGNALS.filter(function(s){ return s.num !== last; }))[0];
+    // Wrong choices come from neighbors in the chart, so they're believable.
+    var near = SIGNALS.filter(function(s){ return s.num !== sigNow.num && Math.abs(s.num - sigNow.num) <= 7; });
+    var opts = shuffle(shuffle(near).slice(0, 3).concat([sigNow]));
+    document.getElementById("signalCheck").innerHTML = '<div class="sigcheck-top"><img src="'+sigNow.img+'" alt="An official giving a signal"><h2>Name that signal</h2>'
+      + (sigStreak > 1 ? '<span>'+sigStreak+' in a row</span>' : '') + '</div><div class="sigcheck-body"><div class="opts">'
+      + opts.map(function(s){ return '<button type="button" data-sig="'+s.num+'">'+escapeHtml(s.title)+'</button>'; }).join("")
+      + '</div><div class="sigcheck-foot" hidden><p aria-live="polite"></p><button type="button" class="btn-primary" data-sig-next>Next</button></div></div>';
+  }
+  document.getElementById("signalCheck").addEventListener("click", function(e){
+    if(e.target.closest("[data-sig-next]")){ nextSignalCheck(); return; }
+    var b = e.target.closest("[data-sig]");
+    if(!b || b.disabled) return;
+    var ok = Number(b.getAttribute("data-sig")) === sigNow.num, box = document.getElementById("signalCheck");
+    sigStreak = ok ? sigStreak + 1 : 0;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-sig]"), function(x){
+      x.disabled = true;
+      if(Number(x.getAttribute("data-sig")) === sigNow.num) x.classList.add("right"); else if(x === b) x.classList.add("wrong");
+    });
+    box.querySelector(".sigcheck-foot").hidden = false;
+    box.querySelector(".sigcheck-foot p").textContent = ok ? (sigStreak > 1 ? "Yes! That's "+sigStreak+" in a row." : "Yes, that's it.") : "That one is "+sigNow.title+".";
+  });
+
   // Study (Part 1) and Terminology (Part 2) share the same MANUALBOOK array
   // and the same card markup, but each view only ever shows its own part --
   // filtering by cat here keeps a Part 2 definition from bleeding into the
@@ -5248,13 +5355,10 @@ window.whistleIqSaveFile = function(filename, data){
     MANUALBOOK.forEach(function(m){
       if(m.cat !== cat) return;
       if(m.group !== lastGroup){
-        html += '<div class="review-rule-header">'+escapeHtml(m.group)+'</div>';
+        html += '<h3 class="sec-group">'+escapeHtml(m.group.replace(/^[\d.]+ /, ""))+'</h3>';
         lastGroup = m.group;
       }
-      html += '<div class="review-item">';
-      html += '<div class="review-item-top"><div><span class="cat-tag">'+MANUAL_CAT_INFO[m.cat].short+'</span> <span class="hint" style="margin-left:8px;">'+escapeHtml(m.sec)+' &mdash; '+escapeHtml(m.title)+'</span></div></div>';
-      html += '<div class="explain" style="margin-top:6px;"><span>'+escapeHtml(m.text)+'</span></div>';
-      html += '</div>';
+      html += sectionCardHtml(m.sec, m.title, m.text);
     });
     document.getElementById(targetElId).innerHTML = html;
   }
@@ -5268,6 +5372,9 @@ window.whistleIqSaveFile = function(filename, data){
     manualStudyViewEl.hidden = (name !== "study");
     manualTerminologyViewEl.hidden = (name !== "terminology");
     manualSignalsViewEl.hidden = (name !== "signals");
+    var checkEl = document.getElementById("signalCheck");
+    checkEl.hidden = (name === "test" || name === "terminology");
+    if(!checkEl.hidden && !checkEl.innerHTML) nextSignalCheck();
     if(name === "terminology"){ renderManualTerminologyList(); }
     if(name === "test"){
       manualQuizViewEl.hidden = true;
@@ -6490,57 +6597,65 @@ window.whistleIqSaveFile = function(filename, data){
     });
   }
 
-  function renderReviewJumpChips(){
-    var html = "";
-    CAT_ORDER.forEach(function(key){
-      var count = RULEBOOK.filter(function(r){ return r.cat===key; }).length;
-      if(!count) return;
-      html += '<a class="chip" href="#review-'+key+'" style="text-decoration:none;display:inline-block;">'+CAT_INFO[key].label+' <span class="n">'+count+'</span></a>';
-    });
-    document.getElementById("reviewJumpChips").innerHTML = html;
+  /* Rules > Study: a picture tile per rule, each opening its own chapter.
+     Progress uses only what the app already tracks (state.byCat and
+     state.seenQuestionIds); a rule nobody has practiced shows no numbers. */
+  var RULE_PICS = {rule1:"courtside.webp", rule2:"signal-04.jpg", rule3:"signal-10.jpg", rule4:"signal-34.jpg", rule5:"signal-19.jpg",
+    rule6:"signal-03.jpg", rule7:"signal-06.jpg", rule8:"signal-20.jpg", rule9:"signal-22.jpg", rule10:"signal-39.jpg"};
+  var reviewCat = null;   // the open chapter, or null for the tiles
+  // CAT_INFO labels are already HTML ("&amp;"), so never escape these again.
+  function chapterName(key){ return CAT_INFO[key].label.replace(/^Rule \d+ — /, ""); }
+  function chapterItems(key){ return RULEBOOK.filter(function(r){ return r.cat === key; }); }
+  function chapterProgress(key){
+    var qs = Q.filter(function(q){ return q.cat === key; });
+    var seen = qs.filter(function(q){ return state.seenQuestionIds.indexOf(q.id) !== -1; }).length;
+    var c = state.byCat[key];
+    return {total:qs.length, seen:seen, pct:(c && c.attempts) ? Math.round(100*c.correct/c.attempts) : null};
   }
-
-  // Collapsible "Jump to a rule" row -- mirrors the Search page's own
-  // collapsible "Filter by rule" row (same toggle/chevron pattern).
-  var reviewJumpToggleEl = document.getElementById("reviewJumpToggle");
-  var reviewJumpChipsEl = document.getElementById("reviewJumpChips");
-  if(reviewJumpToggleEl){
-    reviewJumpToggleEl.addEventListener("click", function(){
-      var expanded = reviewJumpToggleEl.getAttribute("aria-expanded") === "true";
-      reviewJumpToggleEl.setAttribute("aria-expanded", expanded ? "false" : "true");
-      reviewJumpChipsEl.hidden = expanded;
-    });
-  }
-
-  // Chapter progress line under a Rules-chapter header (Study mode) --
-  // built only from data the app already tracks: state.byCat[cat] (lifetime
-  // attempts/correct in that chapter, used for the existing chapter-mastery
-  // badges) and state.seenQuestionIds (which individual questions have ever
-  // been answered, used for the existing "answered every question" badge).
-  // Nothing here is estimated or invented -- a chapter with no attempts yet
-  // simply shows no progress line at all.
-  function chapterProgressHtml(catKey){
-    var total = Q.filter(function(q){ return q.cat === catKey; }).length;
-    if(!total) return "";
-    var seen = Q.filter(function(q){ return q.cat === catKey && state.seenQuestionIds.indexOf(q.id) !== -1; }).length;
-    if(!seen) return "";
-    var c = state.byCat[catKey];
-    var pct = (c && c.attempts) ? Math.round(100*c.correct/c.attempts) : null;
-    var pctText = (pct===null) ? "" : pct + "% mastery &middot; ";
-    var barPct = Math.round(100*seen/total);
-    return '<div class="chapter-progress"><span>'+pctText+seen+' of '+total+' questions attempted</span>'
-      + '<span class="bar"><span class="bar-fill" style="width:'+barPct+'%;"></span></span></div>';
+  function sectionCardHtml(num, title, text){
+    return '<details class="sec-card"><summary><span class="num">'+escapeHtml(num)+'</span><span class="t">'+escapeHtml(title)+'</span></summary><p>'+escapeHtml(text)+'</p></details>';
   }
   function renderReviewList(){
-    var html = "";
-    CAT_ORDER.forEach(function(catKey){
-      var items = RULEBOOK.filter(function(r){ return r.cat === catKey; });
-      if(!items.length) return;
-      html += '<div class="review-rule-header" id="review-'+catKey+'">'+CAT_INFO[catKey].label+chapterProgressHtml(catKey)+'</div>';
-      items.forEach(function(r){ html += rulebookItemHtml(r, null, false); });
-    });
+    var keys = CAT_ORDER.filter(function(k){ return chapterItems(k).length; }), html;
+    if(!reviewCat){
+      html = '<div class="rule-grid">' + keys.map(function(k){
+        var n = chapterItems(k).length, p = chapterProgress(k);
+        return '<button type="button" class="rule-tile" data-chapter="'+k+'"><img src="'+RULE_PICS[k]+'" alt="" loading="lazy"><span class="n">'+k.slice(4)+'</span>'
+          + '<b>'+chapterName(k)+'</b><small>'+n+' sections'+(p.pct === null ? '' : ' · '+p.pct+'% right')+'</small>'
+          + (p.seen ? '<span class="meter"><i style="width:'+Math.round(100*p.seen/p.total)+'%"></i></span>' : '') + '</button>';
+      }).join("") + '</div><p class="learn-note">These are paraphrased summaries with citations, not the official wording. Use them alongside your rule book.</p>';
+    } else {
+      var k = reviewCat, p = chapterProgress(k), nx = keys[keys.indexOf(k)+1];
+      html = '<div class="chap-hero"><img src="'+RULE_PICS[k]+'" alt=""><button type="button" class="chap-back" data-chapter="">&larr; All rules</button>'
+        + '<div class="big">'+k.slice(4)+'</div><h2 tabindex="-1" id="chapTitle">'+chapterName(k)+'</h2></div>'
+        + (p.total ? '<button type="button" class="btn-primary chap-test" data-chapter-test="'+k+'">Test me on Rule '+k.slice(4)+'</button>' : '')
+        + '<p class="chap-stat">'+(p.seen ? p.seen+' of '+p.total+' questions tried'+(p.pct === null ? '' : ', '+p.pct+'% right') : 'Tap a section to read it.')+'</p>'
+        + chapterItems(k).map(function(r){ return sectionCardHtml(r.sec, r.title, r.text); }).join("")
+        + (nx ? '<button type="button" class="btn-secondary chap-next" style="width:100%;" data-chapter="'+nx+'">Next: Rule '+nx.slice(4)+', '+chapterName(nx)+'</button>' : '')
+        + '<p class="learn-note">Paraphrased summaries, not the official wording.</p>';
+    }
     document.getElementById("reviewList").innerHTML = html;
   }
+  document.getElementById("reviewList").addEventListener("click", function(e){
+    var t = e.target.closest("[data-chapter-test]");
+    if(t){
+      var key = t.getAttribute("data-chapter-test"), cats = {}; cats[key] = true;
+      var go = function(){ clearQuizTimer(); showPage("learn", "test"); startQuiz({mode:"custom", cats:cats}, "10"); window.scrollTo(0, 0); };
+      if(quiz && !quizView.hidden) showConfirm({title:"Start a new quiz?", body:"A quiz is already in progress. Starting this one will end it.", okLabel:"Start quiz", onConfirm:go});
+      else go();
+      return;
+    }
+    var b = e.target.closest("[data-chapter]");
+    if(!b) return;
+    var from = reviewCat;
+    reviewCat = b.getAttribute("data-chapter") || null;
+    renderReviewList();
+    if(reviewCat){ window.scrollTo(0, 0); document.getElementById("chapTitle").focus({preventScroll:true}); }
+    else {
+      var tile = document.querySelector('.rule-tile[data-chapter="'+from+'"]');
+      if(tile){ tile.scrollIntoView({block:"center"}); tile.focus({preventScroll:true}); }
+    }
+  });
 
   document.getElementById("reviewAllBtn").addEventListener("click", function(){
     showPage("learn", "study");
