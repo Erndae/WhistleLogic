@@ -239,7 +239,15 @@
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:20px;align-items:start}
 .crew{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .crew .pic{position:relative;aspect-ratio:4/3;background:var(--ink)}
-.crew .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.crew .pic,.frame{overflow:hidden}
+.crew .pic img,.frame img{position:absolute;max-width:none;display:block}
+.frame{position:relative;aspect-ratio:4/3;background:var(--ink);border-radius:14px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.frame:active{cursor:grabbing}.frame img{pointer-events:none;-webkit-user-drag:none}.frame:focus-visible{outline:3px solid rgba(194,65,12,.45);outline-offset:2px}
+.zoom{display:flex;align-items:center;gap:12px;margin-top:12px;font-weight:600;font-size:15px}
+.zoom input{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;accent-color:var(--orange)}.zoom input:focus{box-shadow:none}
+dialog{border:0;border-radius:var(--radius);background:var(--card);color:var(--ink);padding:20px;width:min(94vw,520px);max-height:94dvh;overflow:auto}dialog::backdrop{background:rgba(15,12,8,.72)}
+dialog h2{font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1.1;margin:0 0 14px}
+.whole{padding:2px 0;display:block}
 .crew .pic::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 11px,#fff 11px 22px)}
 .info{padding:16px 18px 14px}
 .info ul{list-style:none;margin:0 0 12px;padding:0}
@@ -281,7 +289,8 @@ legend{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;
 <div class="empty" id="needIn" hidden><h2>Sign in to send your crew photo</h2><p>It&rsquo;s free and takes a minute. We&rsquo;ll bring you right back here.</p><a class="btn btn-primary" href="join.html" id="toJoin">Sign up or sign in</a></div>
 <div class="sheet" id="sheet" hidden><h1>Send your crew photo</h1><p>We look at every photo before it goes on the wall.</p>
 <form id="f" novalidate>
-<label class="drop" id="drop"><span id="dropText"><b>Add a photo</b>Take one or pick from your phone</span><img id="shot" alt="Your photo" hidden><input type="file" id="file" accept="image/*" aria-label="Crew photo"></label>
+<label class="drop" id="drop"><span id="dropText"><b>Add a photo</b>Take one or pick from your phone</span><input type="file" id="file" accept="image/*" aria-label="Crew photo"></label>
+<div id="shotBox" hidden><div id="shotCrop"></div><button type="button" class="linkish" id="swap">Choose a different photo</button></div>
 <fieldset><legend>Who&rsquo;s in it, left to right</legend><div id="refs"></div><div class="row-between"><button type="button" class="linkish" id="add">Add another referee</button><button type="button" class="linkish" id="less">Remove last</button></div></fieldset>
 <div class="two"><div class="field"><label for="city">City</label><input id="city" maxlength="60" autocomplete="address-level2"></div><div class="field"><label for="st">State</label><select id="st"><option value="">Choose</option></select></div></div>
 <div class="field"><label for="as">Association</label><input id="as" maxlength="80"></div>
@@ -294,6 +303,7 @@ legend{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;
 <div class="mine" id="mine" hidden><h2>Your photos</h2><div class="wall" id="myCards"></div></div></section>
 <section id="queue" class="queue" hidden><h1>Waiting on you</h1><p>Only you can see this page. A photo stays private until you approve it.</p><div class="wall" id="pend"></div></section>
 </main>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT">Adjust photo</h2><div id="dlgCrop"></div><p class="msg error" id="dlgErr" role="alert"></p><div class="acts"><button class="btn btn-no" id="dlgCancel" type="button">Cancel</button><button class="btn btn-primary" id="dlgSave" type="button">Save</button></div></dialog>
 <footer><p>WhistleLogic is an independent educational tool and is not affiliated with or endorsed by NFHS. Always consult current official NFHS publications and your state association for authoritative rulings.</p><p><a href="privacy.html">Privacy policy</a></p></footer>
 </div>
 <script src="account.js?v=182"></script>
@@ -307,20 +317,64 @@ const note = (t, kind) => { $("note").textContent = t || ""; $("note").className
 const say = t => { $("err").textContent = t; $("err").classList.toggle("show", !!t); };
 const LOST = "Couldn't reach WhistleLogic. Check your connection and try again.";
 
+/* Photo framing: crop is [left-right 0-1, up-down 0-1, zoom]. Zoom 1 fills the
+   frame; smaller shows more, down to the whole photo. With no crop saved, tall
+   photos sit near the top so heads aren't cut off. */
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+function box(i){ const r = i.naturalWidth / i.naturalHeight / (4 / 3); return {w:Math.max(1, r), h:Math.max(1, 1 / r)}; }
+const start = i => [.5, box(i).h > 1 ? .15 : .5, 1];
+function place(i, crop){
+  const b = box(i), c = crop || start(i), z = clamp(c[2], 1 / Math.max(b.w, b.h), 4), w = b.w * z, h = b.h * z;
+  i.style.width = w * 100 + "%"; i.style.height = h * 100 + "%";
+  i.style.left = (1 - w) * (w > 1 ? c[0] : .5) * 100 + "%"; i.style.top = (1 - h) * (h > 1 ? c[1] : .5) * 100 + "%";
+  return {w, h, z};
+}
+function fit(i, crop){ i.crop = crop; if(i.complete && i.naturalWidth) place(i, crop); else i.addEventListener("load", () => place(i, i.crop), {once:true}); }
+function cropper(host){
+  const f = el("div", "frame"), i = el("img"), z = el("label", "zoom", "Zoom"), s = el("input"), pts = new Map(); let c = null;
+  i.alt = "Your photo"; f.tabIndex = 0; f.setAttribute("role", "group"); f.setAttribute("aria-label", "Photo position. Drag, or use the arrow keys.");
+  s.type = "range"; s.step = "any"; z.append(s); f.append(i); host.replaceChildren(f, z, el("p", "hint", "Drag to move. Pinch or use the slider to zoom."));
+  const draw = () => { const p = place(i, c); c[2] = p.z; s.value = p.z; return p; };
+  const move = (dx, dy) => { const p = place(i, c); if(p.w > 1.001) c[0] = clamp(c[0] - dx / (p.w - 1), 0, 1); if(p.h > 1.001) c[1] = clamp(c[1] - dy / (p.h - 1), 0, 1); draw(); };
+  /* zooming keeps the middle of the frame still */
+  const zoom = v => { const a = place(i, c), mx = ((a.w - 1) * (a.w > 1 ? c[0] : .5) + .5) / a.w, my = ((a.h - 1) * (a.h > 1 ? c[1] : .5) + .5) / a.h; c[2] = v; const b = place(i, c);
+    c[0] = b.w > 1.001 ? clamp((mx * b.w - .5) / (b.w - 1), 0, 1) : .5; c[1] = b.h > 1.001 ? clamp((my * b.h - .5) / (b.h - 1), 0, 1) : .5; draw(); };
+  const gap = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  f.onpointerdown = e => { if(!c) return; f.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); };
+  f.onpointermove = e => { const o = pts.get(e.pointerId); if(!o || !c) return; const was = pts.size === 2 ? gap() : 0, r = f.getBoundingClientRect(), n = pts.size;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if(was > 0) zoom(c[2] * gap() / was); move((e.clientX - o.x) / r.width / n, (e.clientY - o.y) / r.height / n); };
+  f.onpointerup = f.onpointercancel = e => pts.delete(e.pointerId);
+  f.onkeydown = e => { const k = {ArrowLeft:[-.03, 0], ArrowRight:[.03, 0], ArrowUp:[0, -.03], ArrowDown:[0, .03]}[e.key]; if(k && c){ e.preventDefault(); move(...k); } };
+  s.oninput = () => { if(c) zoom(+s.value); };
+  return {load(src, crop){ c = null; pts.clear(); i.onload = () => { const b = box(i); s.min = 1 / Math.max(b.w, b.h); s.max = 4; c = (crop || start(i)).slice(); draw(); }; i.src = src; }, get:() => c && c.map(n => Math.round(n * 1000) / 1000)};
+}
+let editor = null;
+function adjust(c, img){
+  if(!editor) editor = cropper($("dlgCrop"));
+  if(!img.naturalWidth) return;
+  $("dlgErr").classList.remove("show"); $("dlgSave").disabled = false; editor.load(img.src, c.crop); $("dlg").showModal();
+  $("dlgSave").onclick = () => { const crop = editor.get(); if(!crop) return; $("dlgSave").disabled = true;
+    A.call("/crews/crop", {id:c.id, crop}).then(d => { if(!d.ok2) throw 0; c.crop = crop; fit(img, crop); $("dlg").close(); note("Photo updated.", "success"); if(c.live) loadWall(); loadMine(); })
+      .catch(() => { $("dlgSave").disabled = false; $("dlgErr").textContent = LOST; $("dlgErr").classList.add("show"); }); };
+}
+$("dlgCancel").onclick = () => $("dlg").close();
+
 /* kind: "wall" (public), "mine" or "queue" (private photos need the sign-in to load) */
 function card(c, kind){
   const a = el("article", "crew"), p = el("div", "pic"), i = el("img"), d = el("div", "info"), u = el("ul");
   i.alt = "Crew photo: " + c.refs.map(r => r[0]).join(", "); i.loading = "lazy";
   if(c.live) i.src = A.crewUrl(c.id);
-  else A.crewPhoto(c.id).then(b => { if(b){ i.onload = () => URL.revokeObjectURL(i.src); i.src = URL.createObjectURL(b); } });
-  p.append(i);
+  else A.crewPhoto(c.id).then(b => { if(b){ i.src = URL.createObjectURL(b); } });
+  p.append(i); fit(i, c.crop);
   for(const r of c.refs){ const l = el("li"); l.append(el("b", "", r[0]), el("span", "", yrs(r[1]))); u.append(l); }
   d.append(u, el("p", "", c.city + (c.state === "Other" ? "" : ", " + N[c.state])), el("p", "as", c.assoc));
+  if(kind === "queue"){ const w = el("button", "linkish whole", "See the whole photo"); w.type = "button"; let all = false;
+    w.onclick = () => { all = !all; w.textContent = all ? "See it on the wall" : "See the whole photo"; fit(i, all ? [.5, .5, .1] : c.crop); }; d.append(w); }
   if(kind === "queue") d.append(el("p", "from", "Sent by " + c.from));
   if(kind === "mine") d.append(el("span", "badge" + (c.live ? " up" : ""), c.live ? "On the wall" : "Waiting for approval"));
   const boss = kind === "wall" && A.user() && A.user().admin;
   if(kind !== "wall" || boss){
-    const r = el("div", "acts" + (kind === "queue" ? "" : " one"));
+    const r = el("div", "acts");
     const act = (label, cls, path, ask, done) => { const b = el("button", "btn " + cls, label); b.type = "button";
       b.onclick = () => { if(ask && b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = ask; setTimeout(() => { b.dataset.sure = ""; b.textContent = label; }, 5000); return; }
         r.querySelectorAll("button").forEach(x => x.disabled = true); note("");
@@ -328,6 +382,8 @@ function card(c, kind){
       r.append(b); };
     if(kind === "queue") act("Approve", "btn-primary", "/crews/approve", "", "Approved. It's on the wall.");
     act(kind === "queue" ? "Don\u2019t post" : "Take it down", "btn-no", "/crews/remove", "Tap again to delete", "Photo deleted.");
+    const m = el("button", "btn btn-no", "Adjust photo"); m.type = "button"; m.onclick = () => adjust(c, i);
+    if(kind === "queue"){ m.style.gridColumn = "1 / -1"; r.append(m); } else r.prepend(m);
     d.append(r);
   }
   a.append(p, d); return a;
@@ -382,7 +438,8 @@ function addRef(){
 $("add").onclick = addRef; $("less").onclick = () => { $("refs").lastChild.remove(); btns(); };
 
 /* Shrinking the photo here also drops the location and camera details phones hide in it. */
-let pic = null;
+let pic = null, shot = null, shotUrl = "";
+$("swap").onclick = () => $("file").click();
 const blob = (c, q) => new Promise(ok => c.toBlob(ok, "image/jpeg", q));
 $("file").onchange = () => {
   const f = $("file").files[0]; if(!f) return;
@@ -399,8 +456,9 @@ $("file").onchange = () => {
     }
     if(!b || b.size > 390 * 1024) return bad();
     URL.revokeObjectURL(u); pic = b;
-    const s = URL.createObjectURL(b); $("shot").onload = () => URL.revokeObjectURL(s); $("shot").src = s;
-    $("shot").hidden = false; $("dropText").hidden = true; $("drop").classList.add("has"); say("");
+    if(!shot) shot = cropper($("shotCrop"));
+    if(shotUrl) URL.revokeObjectURL(shotUrl); shotUrl = URL.createObjectURL(b); shot.load(shotUrl);
+    $("shotBox").hidden = false; $("drop").hidden = true; say("");
   };
   i.src = u;
 };
@@ -414,13 +472,13 @@ $("f").addEventListener("submit", e => {
   if(!city || !$("st").value || !assoc) return say("Fill in the city, state and association.");
   if(!$("ok1").checked || !$("ok2").checked) return say("Check both boxes before you send it.");
   const body = new FormData();
-  body.append("info", JSON.stringify({refs:refs.map(r => [r[0], +r[1]]), city, state:$("st").value, assoc, agree:true}));
+  body.append("info", JSON.stringify({refs:refs.map(r => [r[0], +r[1]]), city, state:$("st").value, assoc, agree:true, crop:shot && shot.get()}));
   body.append("photo", pic, "crew.jpg");
   say(""); $("go").disabled = true; $("go").textContent = "Sending\u2026";
   A.call("/crews/send", body).then(d => {
     if(d.status === 401) return go("send");
     if(!d.ok2) return say(d.error === "waiting" ? "You already have 3 photos waiting for approval. Send more once those are up." : d.error === "full" ? "The wall is full right now. Email hello@whistlelogic.com and we'll make room." : "That didn't go through. Please try again.");
-    e.target.reset(); pic = null; $("shot").hidden = true; $("dropText").hidden = false; $("drop").classList.remove("has"); $("refs").replaceChildren(); addRef(); addRef();
+    e.target.reset(); pic = null; $("shotBox").hidden = true; $("drop").hidden = false; $("refs").replaceChildren(); addRef(); addRef();
     note("Got it. Your crew goes on the wall once it's approved.", "success"); scrollTo(0, 0); loadMine(); if(A.user().admin) loadQueue();
   }).catch(() => say(LOST)).then(() => { $("go").disabled = false; $("go").textContent = "Send it in"; });
 });

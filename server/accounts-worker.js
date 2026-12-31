@@ -161,7 +161,9 @@ async function remove(me, env) {
 /* Crew photo wall. Photos are JPEGs kept as base64 text in crew_pics. Nothing is public until an admin approves it; "don't post" and "remove" erase it. */
 const MAX_PIC = 400 * 1024, CREW_PAGE = 24, CREW_CAP = 800; /* keeps the database under the free 500 MB */
 const tidy = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n) : "";
-const crewOut = c => ({ id: c.id, refs: JSON.parse(c.refs), city: c.city, state: c.state, assoc: c.assoc, live: !!c.live, at: c.posted_at || c.sent_at });
+const crewOut = c => ({ id: c.id, refs: JSON.parse(c.refs), city: c.city, state: c.state, assoc: c.assoc, live: !!c.live, crop: c.crop ? JSON.parse(c.crop) : null, at: c.posted_at || c.sent_at });
+/* How the photo sits in its frame: [left-right 0-1, up-down 0-1, zoom]. Empty means the app's default. */
+const cropText = c => Array.isArray(c) && c.length === 3 && c.every(Number.isFinite) && c[0] >= 0 && c[0] <= 1 && c[1] >= 0 && c[1] <= 1 && c[2] >= 0.1 && c[2] <= 5 ? JSON.stringify(c.map(n => Math.round(n * 1000) / 1000)) : "";
 const crewErase = (env, id) => env.DB.batch(["DELETE FROM crew_pics WHERE id = ?", "DELETE FROM crews WHERE id = ?"].map(s => env.DB.prepare(s).bind(id)));
 async function crewJpeg(env, id) {
   const p = await env.DB.prepare("SELECT jpeg FROM crew_pics WHERE id = ?").bind(id).first();
@@ -194,7 +196,7 @@ async function crewSend(request, me, env, now) {
   const id = crypto.randomUUID();
   await env.DB.batch([
     env.DB.prepare("INSERT INTO crew_pics (id, jpeg) VALUES (?,?)").bind(id, btoa(bin)),
-    env.DB.prepare("INSERT INTO crews (id, user_id, refs, city, state, assoc, sent_at) VALUES (?,?,?,?,?,?,?)").bind(id, me.user.id, JSON.stringify(refs), city, d.state, assoc, now)
+    env.DB.prepare("INSERT INTO crews (id, user_id, refs, city, state, assoc, sent_at, crop) VALUES (?,?,?,?,?,?,?,?)").bind(id, me.user.id, JSON.stringify(refs), city, d.state, assoc, now, cropText(d.crop))
   ]);
   return { ok: true };
 }
@@ -208,6 +210,12 @@ async function crewAction(path, body, me, env, now) {
   const c = await env.DB.prepare("SELECT * FROM crews WHERE id = ?").bind(String(body.id || "")).first();
   if (!c || !(admin || c.user_id === me.user.id)) throw new HttpError(404, "not found");
   if (path === "/crews/photo") { const pic = await crewJpeg(env, c.id); if (!pic) throw new HttpError(404, "not found"); return pic; }
+  if (path === "/crews/crop") {
+    const crop = cropText(body.crop);
+    if (!crop) throw new HttpError(400, "bad crop");
+    await env.DB.prepare("UPDATE crews SET crop = ? WHERE id = ?").bind(crop, c.id).run();
+    return { ok: true };
+  }
   if (path === "/crews/approve") {
     if (!admin) throw new HttpError(403, "not allowed");
     await env.DB.prepare("UPDATE crews SET live = 1, posted_at = ? WHERE id = ? AND live = 0").bind(now, c.id).run();
@@ -228,7 +236,7 @@ export default {
       if (request.method !== "POST") return json({ error: "not found" }, 404, h);
       if (url.pathname === "/auth/exchange") return json(await authExchange(await readBody(request), env, now), 200, h);
       if (url.pathname === "/crews") return json(await crewList(await readBody(request), env), 200, h);
-      if (!["/sync", "/update", "/signout", "/delete", "/crews/send", "/crews/mine", "/crews/queue", "/crews/photo", "/crews/approve", "/crews/remove"].includes(url.pathname)) return json({ error: "not found" }, 404, h);
+      if (!["/sync", "/update", "/signout", "/delete", "/crews/send", "/crews/mine", "/crews/queue", "/crews/photo", "/crews/approve", "/crews/crop", "/crews/remove"].includes(url.pathname)) return json({ error: "not found" }, 404, h);
       const me = await auth(request, env, now);
       if (url.pathname === "/signout") { await env.DB.prepare("DELETE FROM sessions WHERE hash = ?").bind(me.hash).run(); return json({ ok: true }, 200, h); }
       if (url.pathname === "/delete") return json(await remove(me, env), 200, h);

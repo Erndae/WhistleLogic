@@ -1374,6 +1374,15 @@
   .third-team > div{ position:relative; z-index:2; padding:20px 18px 22px; }
   .third-team h2{ margin:0 0 8px; font-size:clamp(1.9rem,8vw,2.6rem); line-height:1.05; text-transform:none; letter-spacing:0; color:#fff; }
   .third-team p{ margin:0; max-width:34em; font-size:1.04rem; line-height:1.5; color:#F1ECE4; }
+  /* referee stripes: page titles, big photo banners and pop-ups */
+  :root{ --stripes:repeating-linear-gradient(90deg,#171410 0 14px,#fff 14px 28px); }
+  .app-head-compact{ border-bottom:0 !important; padding-bottom:20px !important; background:var(--stripes) 0 100%/100% 9px no-repeat; }
+  .courtside-photo{ overflow:hidden; }
+  .courtside-photo::after{ content:""; position:absolute; z-index:1; inset:0 0 auto; height:9px; background:var(--stripes); }
+  .chap-hero::before, .fy-hero::before{ content:""; position:absolute; z-index:2; inset:0 0 auto; height:9px; background:var(--stripes); }
+  .panel.fy-hero{ background:#10181C; }
+  .chap-hero{ padding-top:24px !important; } .fy-hero{ padding-top:27px !important; }
+  .welcome-card, .confirm-card{ background:var(--stripes) 0 0/100% 9px no-repeat, var(--surface); padding-top:32px; }
   .third-go{ display:inline-block; margin-top:14px; padding:11px 18px; border-radius:9px; background:#B8480F; color:#fff; font:600 1.06rem/1.25 'Oswald',sans-serif; text-decoration:none; }
   .acct-join{ display:flex; align-items:center; justify-content:center; text-decoration:none; text-align:center; margin:0 0 10px; }
   .acct-join[hidden], .acct-card[hidden]{ display:none; }
@@ -2253,7 +2262,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "182";
+  var APP_VERSION = "183";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
