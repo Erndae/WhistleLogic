@@ -1367,6 +1367,13 @@
   #rulesSubNav, #manualSubNav{ width:100%; transform:none; }
   @media (prefers-reduced-motion: reduce){ .rule-tile:active{ transform:none; } .sec-card summary::after{ transition:none; } }
 
+  .third-team{ position:relative; display:flex; align-items:flex-end; min-height:350px; margin:0 0 18px; border-radius:14px; overflow:hidden; background:#171410; color:#fff; box-shadow:var(--shadow); }
+  .third-team img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:58% 0; }
+  .third-team::before{ content:""; position:absolute; z-index:1; inset:0; background:linear-gradient(180deg,rgba(12,9,6,0) 22%,rgba(12,9,6,.93) 66%); }
+  .third-team::after{ content:""; position:absolute; z-index:2; inset:0 0 auto; height:9px; background:repeating-linear-gradient(90deg,#171410 0 14px,#fff 14px 28px); }
+  .third-team > div{ position:relative; z-index:2; padding:20px 18px 22px; }
+  .third-team h2{ margin:0 0 8px; font-size:clamp(1.9rem,8vw,2.6rem); line-height:1.05; text-transform:none; letter-spacing:0; color:#fff; }
+  .third-team p{ margin:0; max-width:34em; font-size:1.04rem; line-height:1.5; color:#F1ECE4; }
   .acct-join{ display:flex; align-items:center; justify-content:center; text-decoration:none; text-align:center; margin:0 0 10px; }
   .acct-join[hidden], .acct-card[hidden]{ display:none; }
   #welcomeDismissBtn{ width:100%; }
@@ -1572,6 +1579,13 @@
       <span class="whats-new-text" id="whatsNewText"></span>
       <button type="button" class="whats-new-dismiss" id="whatsNewDismissBtn" aria-label="Dismiss">&times;</button>
     </div>
+    <section class="third-team" aria-labelledby="thirdTeamTitle">
+      <img src="join-photo.webp" alt="" loading="lazy" width="1200" height="675">
+      <div>
+        <h2 id="thirdTeamTitle">We&rsquo;re the third team.</h2>
+        <p>Two teams come to win. The third comes to get it right. We&rsquo;re a family of officials with one goal: a fair, safe game, every time we step on the floor.</p>
+      </div>
+    </section>
     <section class="panel" id="homeWhyMattersView">
       <h2>Why Officiating Matters</h2>
       <p style="margin:0; line-height:1.5;">Officiating is more than knowing the rules. It requires preparation, sound judgment, consistency, and integrity. Every call contributes to a game that is fair, safe, and played within the spirit of the rules.</p>
@@ -2237,7 +2251,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "180";
+  var APP_VERSION = "181";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
