@@ -311,7 +311,7 @@
   let code = "";
   const welcome = (u, fresh) => {
     $("skip").hidden = true; show("done"); $("initial").textContent = Array.from(u.first)[0].toUpperCase();
-    $("doneTitle").textContent = (fresh ? "You're in, " : "Welcome back, ") + u.first + ".";
+    $("doneTitle").textContent = (fresh ? "Welcome to the third team, " : "Welcome back, ") + u.first + ".";
     $("doneText").textContent = "Your progress will save to " + u.email + " and follow you to any device you sign in on.";
   };
   const trade = profile => A.finish(code, profile).then(d => {
