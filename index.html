@@ -1356,7 +1356,7 @@
   @media (prefers-reduced-motion: reduce){ .rule-tile:active{ transform:none; } .sec-card summary::after{ transition:none; } }
 
   .third-team{ position:relative; display:flex; align-items:flex-end; min-height:350px; margin:0 0 18px; border-radius:14px; overflow:hidden; background:#171410; color:#fff; box-shadow:var(--shadow); }
-  .third-team img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:58% 0; }
+  .third-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:58% 0; }
   .third-team::before{ content:""; position:absolute; z-index:1; inset:0; background:linear-gradient(180deg,rgba(12,9,6,0) 22%,rgba(12,9,6,.93) 66%); }
   .third-team::after{ content:""; position:absolute; z-index:2; inset:0 0 auto; height:9px; background:repeating-linear-gradient(90deg,#171410 0 14px,#fff 14px 28px); }
   .third-team > div{ position:relative; z-index:2; padding:20px 18px 22px; }
@@ -1401,12 +1401,16 @@
   .drill:disabled{ cursor:default; } .drill:disabled img{ filter:grayscale(1) brightness(.75); }
   .drill:not(:disabled):active{ transform:scale(.975); }
   #homeQuick10Btn{ width:100%; margin:0 0 14px; } #homeSummary:empty{ display:none; }
-  .third-team > div{ width:100%; min-width:0; } .third-team:has(.crew-strip:not([hidden])) > div{ padding-top:120px; }
-  .third-team img{ object-position:78% 50%; }
-  .crew-strip{ display:flex; gap:10px; overflow-x:auto; margin:16px -18px 0; padding:0 18px; scrollbar-width:none; } .crew-strip::-webkit-scrollbar{ display:none; }
-  .crew-strip a{ flex:0 0 auto; width:136px; color:#fff; text-decoration:none; font-size:.86rem; line-height:1.3; }
-  .crew-strip span{ position:relative; display:block; aspect-ratio:4/3; margin-bottom:6px; border-radius:9px; overflow:hidden; background:#000; }
-  .crew-strip .crew-strip-img, .third-team .crew-strip img{ position:absolute; inset:auto; max-width:none; }
+  .third-team > div{ width:100%; min-width:0; }
+  .third-bg{ object-position:78% 50%; }
+  /* crew collage: every tile is 4:3 so the framing refs chose still holds */
+  .collage{ display:grid; grid-template-columns:repeat(6,1fr); gap:3px; padding-top:9px; background:#171410; }
+  .collage span{ position:relative; grid-column:span 2; aspect-ratio:4/3; overflow:hidden; background:#2b2620; opacity:0; animation:crewIn .5s ease-out forwards; }
+  .collage .big{ grid-column:span 4; grid-row:span 2; aspect-ratio:auto; } .collage .half{ grid-column:span 3; } .collage .full{ grid-column:1/-1; }
+  .collage img{ position:absolute; max-width:none; }
+  @keyframes crewIn{ from{ opacity:0; transform:scale(1.06); } to{ opacity:1; transform:none; } }
+  .third-team.has-crews{ display:block; } .third-team.has-crews .third-bg, .third-team.has-crews::before{ display:none; }
+  @media (prefers-reduced-motion:reduce){ .collage span{ animation:none; opacity:1; } }
   .home-links{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:18px; } .home-links button{ margin:0; width:auto; padding:12px 4px; font-size:.86rem; text-transform:none; letter-spacing:0; }
   @media (min-width:700px){ .drills{ grid-template-columns:repeat(4,1fr); } .day-court{ aspect-ratio:auto; height:430px; } }
   @media (prefers-reduced-motion:reduce){ .courtside-photo::before{ animation:none; } .drill:active{ transform:none; } }
@@ -1628,11 +1632,11 @@
       <button type="button" class="whats-new-dismiss" id="whatsNewDismissBtn" aria-label="Dismiss">&times;</button>
     </div>
     <section class="third-team" aria-labelledby="thirdTeamTitle">
-      <img src="courtside.webp" alt="" loading="lazy" width="1440" height="480">
+      <a class="collage" id="crewCollage" href="crews.html" aria-label="See every crew on the wall" hidden></a>
+      <img class="third-bg" src="courtside.webp" alt="" loading="lazy" width="1440" height="480">
       <div>
         <h2 id="thirdTeamTitle">We&rsquo;re the third team.</h2>
         <p>Two teams come to win. The third comes to get it right. We&rsquo;re a family of officials with one goal: a fair, safe game, every time we step on the floor.</p>
-        <div class="crew-strip" id="crewStrip" hidden></div>
         <a class="third-go" id="crewLink" href="crews.html">Crew photos</a>
       </div>
     </section>
@@ -4189,7 +4193,7 @@ window.whistleIqSaveFile = function(filename, data){
     var fyDone = Object.keys(state.firstYear.days).filter(function(k){ return state.firstYear.days[k]; }).length;
     document.getElementById("homeFyNote").textContent = fyDone ? fyDone + " of 5 days done" : "Five short days";
     renderDayPlay();
-    loadCrewStrip();
+    loadCrewCollage();
     document.getElementById("homeSummary").innerHTML = html;
     var badgesBtn = document.getElementById("homeBadgesBtn");
     if(badgesBtn) badgesBtn.textContent = "Badges " + countEarnedBadges() + "/" + BADGES.length;
@@ -4232,28 +4236,31 @@ window.whistleIqSaveFile = function(filename, data){
     document.getElementById("signalCheck").scrollIntoView({block:"start"});
   }
 
-  // The newest approved crew photos, once per visit. Hidden until there are some.
+  // A collage of approved crew photos, a fresh mix each visit. Rows are built
+  // from three patterns (one big + two, two halves, three across) so any
+  // number of photos fills the card with no gaps. Hidden until there are some.
   var crewAsked = false;
-  function loadCrewStrip(){
+  var COLLAGE = [[], ["full"], ["half","half"], ["big","",""], ["half","half","half","half"], ["big","","","half","half"], ["big","","","","",""], ["big","","","half","half","half","half"], ["big","","","half","half","","",""], ["big","","","","","","","",""]];
+  function loadCrewCollage(){
     var A = window.WLAccount;
     if(crewAsked || !A) return;
     crewAsked = true;
     A.ready.then(function(on){ return on ? A.call("/crews") : null; }).then(function(d){
       if(!d || !d.crews || !d.crews.length) return;
-      var strip = document.getElementById("crewStrip");
-      d.crews.slice(0, 6).forEach(function(c){
-        var a = document.createElement("a"), f = document.createElement("span"), i = document.createElement("img");
-        a.href = "crews.html"; i.alt = ""; i.src = A.crewUrl(c.id);
+      var box = document.getElementById("crewCollage"), picks = shuffle(d.crews).slice(0, 9), sizes = COLLAGE[picks.length];
+      picks.forEach(function(c, n){
+        var f = document.createElement("span"), i = document.createElement("img");
+        f.className = sizes[n]; f.style.animationDelay = n*70+"ms"; i.alt = "";
         i.onload = function(){ // same framing as the crew page
           var q = i.naturalWidth / i.naturalHeight / (4/3), w = Math.max(1, q), t = Math.max(1, 1/q), k = c.crop || [.5, t > 1 ? .15 : .5, 1], z = Math.max(k[2], 1/Math.max(w, t));
           w *= z; t *= z;
           i.style.width = w*100+"%"; i.style.height = t*100+"%"; i.style.left = (1-w)*(w > 1 ? k[0] : .5)*100+"%"; i.style.top = (1-t)*(t > 1 ? k[1] : .5)*100+"%";
         };
-        f.appendChild(i); a.appendChild(f);
-        a.appendChild(document.createTextNode(c.refs[0][0] + (c.refs.length > 1 ? " +" + (c.refs.length-1) : "")));
-        strip.appendChild(a);
+        i.src = A.crewUrl(c.id);
+        f.appendChild(i); box.appendChild(f);
       });
-      strip.hidden = false;
+      box.hidden = false;
+      box.parentNode.classList.add("has-crews");
     }).catch(function(){});
   }
 
