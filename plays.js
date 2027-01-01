@@ -8,6 +8,7 @@
 
    moves  {player: [[ms, x, y], ...]}  dots glide between their listed points
    ball   [[ms, "A1"] | [ms, x, y], ...] held by a player, or loose at a point
+   reach  [[player, target player or "ball", from ms, to ms], ...]  an arm out
    air    {player: [[ms, 0..1], ...]}  how far off the floor (dot grows + shadow)
    steps  [[ms, text], ...]  still frames, captioned in half-speed + step mode
    view   top-left corner of the part of the court shown                      */
@@ -127,6 +128,186 @@ var PLAYS = [
     ball:[[0,"A1"]],
     air:{A1:[[1850,0],[2300,1],[2400,1]], B2:[[1950,0],[2350,1],[2400,1]]}, arms:["B2"],
     steps:[[0,"B2 is already set in front of the basket."],[1850,"A1 goes up. B2 is on the same spot."],[2150,"B2 goes straight up, arms raised."],[2400,"The arms brush. B2 never moved forward."]]
+  },
+  {
+    id:5011, type:"play", cat:"play", title:"Rebound from behind", view:[-8,92],
+    ref:"Rule 4-37", refs:["Rule 10-7"], signal:0,
+    set:"2-person crew. A3 is about to shoot from the right wing.",
+    saw:"B5 comes down with the rebound from behind A5.",
+    q:"A3's shot misses. A5 has inside position. B5 is behind A5, jumps, reaches up over A5 and takes the rebound. A5 never gets moved. What's your call?",
+    opts:["Pushing foul on B5","No call","Held ball"], a:1,
+    ex:"There is no such call as \u201cover the back.\u201d It's a push or it's nothing. B5 is taller or jumped higher and got the ball without moving A5 off the spot, so there's nothing to call. Watch for a push, not for how it looks.",
+    who:"L", cover:"Lead, watching the bodies under the basket, not the ball.",
+    freeze:2600, at:[174,298],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A3:[[0,250,196],[2600,246,204]], B3:[[0,226,212],[500,226,212],[2600,214,244]],
+      A5:[[0,190,300],[900,172,312],[2600,172,312]], B5:[[0,204,276],[1000,178,284],[2600,178,284]],
+      A1:[[0,146,154],[2600,146,162]], B1:[[0,148,184],[2600,150,206]],
+      A2:[[0,50,206],[2600,54,212]], B2:[[0,76,220],[2600,92,250]],
+      A4:[[0,92,300],[2600,112,304]], B4:[[0,112,314],[2600,126,326]]
+    },
+    ball:[[0,"A3"],[500,"A3"],[1350,150,348],[1950,171,303],[2250,171,303],[2600,"B5"]],
+    air:{A3:[[250,0],[500,1],[850,0]], B5:[[1450,0],[1950,1],[2250,1],[2600,.5]], A5:[[1600,0],[1950,.35],[2400,0]]},
+    reach:[["B5","ball",1700,2400]],
+    steps:[[0,"A3 gets ready to shoot. A5 and B5 head for the lane."],[1000,"A5 has inside position. B5 is behind."],[1950,"B5 reaches up over A5. A5 is still on the same spot."],[2600,"B5 has the ball. A5 never moved."]]
+  },
+  {
+    id:5012, type:"play", cat:"play", title:"Battle on the boards", view:[-8,92],
+    ref:"Rule 10-7", refs:["Rule 4-37","Rule 4-19"], signal:35, signalName:"Pushing",
+    set:"2-person crew. A2 is about to shoot from the left wing.",
+    saw:"B5 comes down with the rebound. A5 is under the basket.",
+    q:"A2's shot misses. A5 has inside position. B5 comes from behind, and B5's body knocks A5 forward, off the spot. B5 takes the rebound. What's your call?",
+    opts:["Pushing foul on B5","No call","Foul on A5"], a:0,
+    ex:"That's a push. It isn't \u201cover the back,\u201d because there is no such call. A5 had the spot and B5 moved A5 off it to get the ball. Nobody had control yet, so it's a common foul: a throw-in for Team A, or free throws if Team A is in the bonus.",
+    who:"L", cover:"Lead, watching the bodies under the basket, not the ball.",
+    freeze:2500, at:[130,314],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A2:[[0,52,196],[2500,56,204]], B2:[[0,76,212],[500,76,212],[2500,88,242]],
+      A5:[[0,108,300],[900,128,308],[1600,128,308],[2050,137,333],[2500,139,337]], B5:[[0,96,276],[1000,122,283],[1550,123,284],[2050,130,309],[2500,130,310]],
+      A1:[[0,154,154],[2500,154,162]], B1:[[0,152,184],[2500,150,206]],
+      A3:[[0,250,206],[2500,246,212]], B3:[[0,224,220],[2500,208,250]],
+      A4:[[0,208,300],[2500,190,304]], B4:[[0,188,314],[2500,176,328]]
+    },
+    ball:[[0,"A2"],[500,"A2"],[1350,150,348],[1950,133,304],[2500,"B5"]],
+    air:{A2:[[250,0],[500,1],[850,0]], B5:[[1550,0],[1950,.9],[2500,.2]]},
+    reach:[["B5","ball",1700,2400]],
+    steps:[[0,"A2 gets ready to shoot. A5 and B5 head for the lane."],[1000,"A5 has inside position. B5 is behind."],[1950,"B5 goes through A5. A5 is moving off the spot."],[2500,"B5 has the ball. A5 got knocked under the basket."]]
+  },
+  {
+    id:5013, type:"play", cat:"play", title:"Bringing it up", view:[-8,-86],
+    ref:"Rule 10-7", refs:["Rule 4-24"], signal:32, signalName:"Hand check",
+    set:"2-person crew. A1 is bringing the ball up against pressure.",
+    saw:"A1 crosses half court with B1 alongside.",
+    q:"A1 dribbles up the floor. B1 runs alongside, puts a hand on A1's hip and leaves it there the whole way. What's your call?",
+    opts:["No call, A1 kept going","Foul on B1","Foul on A1"], a:1,
+    ex:"A defender can't put a hand on the dribbler and keep it there. It lets B1 control where A1 goes and how fast. A1 doesn't have to fall or lose the ball for it to be a foul. Call it early and it usually cleans up the rest of the game.",
+    who:"T", cover:"Trail, who has the ball coming up the floor.",
+    freeze:3000, at:[168,58],
+    officials:{T:[28,-30]},
+    moves:{
+      A1:[[0,196,-62],[500,192,-44],[1300,176,-8],[2200,186,34],[3000,180,66]],
+      B1:[[0,172,-36],[500,168,-28],[1300,150,6],[2200,160,46],[3000,154,76]],
+      A2:[[0,54,40],[3000,48,150]], B2:[[0,78,62],[3000,74,166]],
+      A3:[[0,262,60],[3000,262,168]], B3:[[0,238,84],[3000,236,184]],
+      A4:[[0,116,110],[3000,112,196]], B4:[[0,138,128],[1600,142,160],[3000,138,186]]
+    },
+    ball:[[0,"A1"]], air:{},
+    reach:[["B1","A1",600,3000]],
+    steps:[[0,"A1 starts up the floor. B1 picks up."],[700,"B1's hand goes on A1's hip."],[1900,"The hand is still there."],[3000,"All the way past half court, and it never came off."]]
+  },
+  {
+    id:5014, type:"play", cat:"play", title:"Screen on the right", view:[-8,92],
+    ref:"Rule 4-40", refs:["Rule 10-7"], signal:0,
+    set:"2-person crew. A1 has the ball on the right wing. A4 is coming up to screen.",
+    saw:"A1 is free in the middle. B1 went under.",
+    q:"A4 comes up to screen B1 and is still sliding when B1 gets there. B1 goes around A4, and the two never touch. What's your call?",
+    opts:["Illegal screen on A4","No call","Blocking foul on B1"], a:1,
+    ex:"A moving screen isn't a foul by itself. There has to be illegal contact. A4 was still moving, but B1 got around clean and nobody touched, so play on.",
+    who:"T", cover:"Trail, who has the ball and the screen above the free-throw line.",
+    freeze:2600, at:[178,206],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A1:[[0,236,186],[900,236,186],[1500,206,164],[2600,142,170]],
+      B1:[[0,216,206],[900,214,208],[1400,208,240],[1900,180,243],[2600,142,214]],
+      A4:[[0,168,262],[900,184,214],[1700,178,204],[2600,172,196]], B4:[[0,168,290],[1200,176,272],[2600,172,262]],
+      A2:[[0,48,210],[2600,46,204]], B2:[[0,74,222],[2600,82,218]],
+      A3:[[0,40,330]], B3:[[0,68,324],[2600,78,318]],
+      A5:[[0,226,318],[2600,230,312]], B5:[[0,202,314],[2600,200,304]]
+    },
+    ball:[[0,"A1"]], air:{},
+    steps:[[0,"A4 heads up to screen for A1."],[900,"A4 gets there but keeps sliding."],[1900,"B1 goes under. There's space between them."],[2600,"B1 is through. They never touched."]]
+  },
+  {
+    id:5015, type:"play", cat:"play", title:"Screen on the left", view:[-8,92],
+    ref:"Rule 4-40", refs:["Rule 4-19","Rule 10-7"], signal:36, signalName:"Player / team control foul",
+    set:"2-person crew. A1 has the ball on the left wing. A4 is coming up to screen.",
+    saw:"B1 and A4 run into each other. A1 is free in the middle.",
+    q:"A4 comes up to screen B1 and is still sliding when B1 gets there. A4 slides into B1 and knocks B1 off the path. What's your call?",
+    opts:["No call","Blocking foul on B1","Illegal screen on A4"], a:2,
+    ex:"A4 was still moving into B1's path when they made contact, so the contact is on A4. Team A has the ball, so it's a team-control foul: no free throws, and Team B gets a throw-in.",
+    who:"T", cover:"Trail, who has the ball and the screen above the free-throw line.",
+    freeze:2200, at:[108,197],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A1:[[0,62,186],[900,62,186],[1500,96,160],[2200,142,162]],
+      B1:[[0,82,206],[900,84,206],[1700,101,190],[2200,91,193]],
+      A4:[[0,134,262],[900,134,218],[1700,123,201],[2200,113,201]], B4:[[0,132,290],[1200,126,272],[2200,128,258]],
+      A2:[[0,252,210],[2200,254,204]], B2:[[0,226,222],[2200,218,218]],
+      A3:[[0,262,300]], B3:[[0,234,300],[2200,224,294]],
+      A5:[[0,74,318],[2200,70,312]], B5:[[0,98,314],[2200,100,304]]
+    },
+    ball:[[0,"A1"]], air:{},
+    steps:[[0,"A4 heads up to screen for A1."],[900,"B1 starts to chase. A4 is still sliding."],[1700,"A4 slides into B1."],[2200,"B1 got knocked off the path."]]
+  },
+  {
+    id:5016, type:"play", cat:"play", title:"Staying in front", view:[-8,92],
+    ref:"Rule 4-23", refs:["Rule 4-7","Rule 4-19"], signal:36, signalName:"Player / team control foul",
+    set:"2-person crew. B1 is guarding A1 up top.",
+    saw:"A1 and B1 collide, chest to chest.",
+    q:"B1 is set in front of A1, facing up. A1 drives. B1 slides sideways and back to stay in front, and is still moving when A1 runs into the middle of B1's chest. What's your call?",
+    opts:["Blocking foul on B1, still moving","No call","Charging foul on A1"], a:2,
+    ex:"A defender doesn't have to be standing still. B1 had legal guarding position first, and after that B1 can move sideways or back to keep it. B1 just can't move forward into A1. The contact was in the chest, so it's a player-control foul: no free throws.",
+    who:"T", cover:"Trail, with the drive on Trail’s side of the floor.",
+    freeze:2300, at:[89,236],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A1:[[0,150,150],[500,150,150],[1100,124,164],[1700,100,194],[2300,92,224]],
+      B1:[[0,150,181],[600,148,182],[1200,118,201],[1700,96,228],[2300,87,248]],
+      A2:[[0,252,210],[2300,254,216]], B2:[[0,224,220],[2300,214,232]],
+      A3:[[0,38,196],[2300,34,182]], B3:[[0,54,222],[2300,48,212]],
+      A4:[[0,200,290],[2300,196,284]], B4:[[0,182,308],[2300,176,302]],
+      A5:[[0,240,314]], B5:[[0,214,322],[2300,208,324]]
+    },
+    ball:[[0,"A1"]], air:{},
+    steps:[[0,"B1 is set: both feet down, facing A1."],[1200,"A1 drives. B1 slides to stay in front."],[1700,"B1 is still moving, sideways and back."],[2300,"A1 runs into the middle of B1's chest."]]
+  },
+  {
+    id:5017, type:"play", cat:"play", title:"Shot on the right side", view:[-8,92],
+    ref:"Rule 4-25", refs:["Rule 4-44"], signal:3, signalName:"Held ball",
+    set:"2-person crew. A1 has the ball on the right wing.",
+    saw:"A1 lands still holding the ball. B2's hand is on it.",
+    q:"A1 jumps to shoot. B2 gets a hand on the ball and keeps it there, so A1 can't get the shot off. A1 lands still holding the ball. What's your call?",
+    opts:["Traveling on A1","Shooting foul on B2","Held ball"], a:2,
+    ex:"B2's hand stopped an airborne player from letting the ball go. That's a held ball, even though A1 came back down with it. Go to the possession arrow.",
+    who:"L", cover:"Lead, with the matchup down low.",
+    freeze:2800, at:[196,280],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A1:[[0,246,192],[400,246,192],[1100,224,234],[1700,206,262],[2800,204,266]],
+      B1:[[0,266,212],[500,266,212],[1100,252,250],[2800,240,272]],
+      B2:[[0,160,306],[900,162,306],[1700,186,290],[2800,186,292]],
+      A5:[[0,118,314],[2800,122,306]], A2:[[0,142,156],[2800,148,162]], B3:[[0,144,186],[2800,150,204]],
+      A3:[[0,48,212],[2800,46,206]], B4:[[0,76,222],[2800,86,230]], A4:[[0,38,332]], B5:[[0,94,306],[2800,98,296]]
+    },
+    ball:[[0,"A1"]],
+    air:{A1:[[1700,0],[2050,1],[2400,.8],[2800,0]], B2:[[1750,0],[2050,1],[2400,.8],[2800,0]]},
+    reach:[["B2","ball",1900,2800]],
+    steps:[[0,"A1 has it on the wing."],[1700,"A1 pulls up to shoot. B2 is there."],[2050,"Both go up. B2's hand is on the ball."],[2800,"They land. The hand never came off the ball."]]
+  },
+  {
+    id:5018, type:"play", cat:"play", title:"Shot on the left side", view:[-8,92],
+    ref:"Rule 4-44", refs:["Rule 4-25"], signal:22, signalName:"Traveling",
+    set:"2-person crew. A1 has the ball on the left wing.",
+    saw:"A1 lands still holding the ball.",
+    q:"A1 jumps to shoot. B2 slaps at the ball and the hand comes right off. A1 could still shoot, but lands still holding the ball. What's your call?",
+    opts:["Traveling on A1","Held ball","No call"], a:0,
+    ex:"B2 only touched the ball. A1 could still have shot or passed, but came down with it. That's traveling. If B2's hand had stayed on and stopped the release, it would be a held ball.",
+    who:"L", cover:"Lead, with the matchup down low.",
+    freeze:2800, at:[97,266],
+    officials:{L:[270,355],T:[25,150]},
+    moves:{
+      A1:[[0,54,192],[400,54,192],[1100,76,234],[1700,96,262],[2800,97,266]],
+      B1:[[0,34,212],[500,34,212],[1100,48,250],[2800,60,274]],
+      B2:[[0,140,306],[900,138,306],[1700,116,289],[2800,118,294]],
+      A5:[[0,182,314],[2800,178,306]], A2:[[0,158,156],[2800,152,162]], B3:[[0,156,186],[2800,150,204]],
+      A3:[[0,252,212],[2800,254,206]], B4:[[0,224,222],[2800,214,230]], A4:[[0,262,300]], B5:[[0,206,302],[2800,202,290]]
+    },
+    ball:[[0,"A1"]],
+    air:{A1:[[1700,0],[2050,1],[2400,.8],[2800,0]], B2:[[1750,0],[2000,1],[2400,.3],[2600,0]]},
+    reach:[["B2","ball",1900,2120]],
+    steps:[[0,"A1 has it on the wing."],[1700,"A1 pulls up to shoot. B2 is there."],[2050,"B2 slaps the ball."],[2350,"The hand is off. A1 still has it in the air."],[2800,"A1 lands still holding it."]]
   }
 ];
 
@@ -296,6 +477,10 @@ function scene(svg, play, id, withOfficials){
   var layer = el("g", {}, svg), tk = {};
   Object.keys(play.moves).sort(function(a, b){ return (play.air[a]?1:0) - (play.air[b]?1:0); }).forEach(function(n){ tk[n] = token(n, layer); });
   var ball = ballMark(svg);
+  var arms = (play.reach || []).map(function(a){
+    var g = el("g", {opacity:0}, svg), b = a[0].charAt(0) === "B";
+    return {a:a, g:g, l1:el("line", {stroke:b ? "#fff" : "#14181A", "stroke-width":8, "stroke-linecap":"round"}, g), l2:el("line", {stroke:b ? "#173A5E" : "#fff", "stroke-width":5, "stroke-linecap":"round"}, g), h:el("circle", {r:4.6, fill:"#C9D6DF", stroke:"#14181A", "stroke-width":1.3}, g)};
+  });
   var count = el("g", {opacity:0}, svg);
   el("circle", {r:13, fill:"#14181A", stroke:"#FFE27A", "stroke-width":2}, count);
   var countT = el("text", {y:5, "text-anchor":"middle", "font-size":14, "font-weight":700, fill:"#FFE27A", "font-family":"Oswald,sans-serif"}, count);
@@ -320,6 +505,13 @@ function scene(svg, play, id, withOfficials){
       });
       var b = ballAt(t);
       ball.setAttribute("transform", "translate("+b[0].toFixed(1)+" "+b[1].toFixed(1)+")");
+      arms.forEach(function(r){
+        var on = t >= r.a[2] && t <= r.a[3]; r.g.setAttribute("opacity", on ? 1 : 0); if(!on) return;
+        var z = play.air[r.a[0]] ? at(play.air[r.a[0]], t)[0] : 0, p = at(play.moves[r.a[0]], t), q = r.a[1] === "ball" ? b : at(play.moves[r.a[1]], t);
+        var y = p[1] - 6*z, dx = q[0]-p[0], dy = q[1]-y, d = Math.sqrt(dx*dx+dy*dy) || 1, ux = dx/d, uy = dy/d, s = Math.min(12+2*z, d-2), e = Math.max(s, d - (r.a[1] === "ball" ? 5 : 9));
+        [r.l1, r.l2].forEach(function(l){ l.setAttribute("x1", p[0]+ux*s); l.setAttribute("y1", y+uy*s); l.setAttribute("x2", p[0]+ux*e); l.setAttribute("y2", y+uy*e); });
+        r.h.setAttribute("cx", p[0]+ux*e); r.h.setAttribute("cy", y+uy*e);
+      });
     },
     ring:function(on){ ring.setAttribute("cx", play.at[0]); ring.setAttribute("cy", play.at[1]); ring.setAttribute("opacity", on ? 1 : 0); if(on) svg.insertBefore(ring, ball); },
     count:function(t, on){
