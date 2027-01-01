@@ -184,13 +184,13 @@ crewPlay(5008, "Watch the lane", {
   steps:[[0,"A4 cuts in from the right."],[700,"A4 reaches the lane."],[1750,"A2 catches the ball above the line."],[4200,"The ball stays high as A4 holds position."]]
 });
 crewPlay(5009, "Post entry", {
-  set:"Three-person crew. Lead is on the left end line as the offense settles on the right.",
-  officials:{L:[30,370],T:[278,145],C:[12,232]},
-  q:"The post catches on the right block, and most players have settled below the free-throw line extended on Trail’s side. What should Lead do?",
+  set:"Three-person crew. Lead and Trail are on the left. Center is on the right, where the offense is settling.",
+  officials:{L:[30,370],T:[22,145],C:[288,232]},
+  q:"The post catches on the right block, and most players have settled below the free-throw line extended on Center’s side. What should Lead do?",
   saw:"The post catch is secure. What is Lead’s next move?",
-  opts:["Rotate along the end line toward the ball side","Move out to Trail’s spot","Stay on the left and send Center across"], a:0, who:"L",
-  ex:"The ball and the matchup have settled below the free-throw line extended on Trail’s side. Lead initiates the rotation along the end line for an angle into the post.",
-  cover:"Lead initiates the ball-side rotation.", ref:"Officials Manual 2.1.4, Ball Side Mechanic",
+  opts:["Rotate along the end line to Center’s side","Move out to Trail’s spot","Stay on the left and send Center across"], a:0, who:"L",
+  ex:"The ball and the matchup have settled below the free-throw line extended on Center’s side. Lead rotates along the end line for an angle into the post. Center moves up and becomes the new Trail, and the old Trail slides down and becomes the new Center.",
+  cover:"Lead starts the rotation. Center becomes the new Trail.", ref:"Officials Manual 2.1.30, Rotation",
   freeze:2600, at:[196,295], moves:{A2:[[0,232,187],[850,242,252]],B2:[[0,220,207],[900,227,277]],A4:[[0,213,297],[1800,196,295]],B4:[[0,198,314],[1850,179,313]],A1:[[0,164,152],[2550,207,242]],B1:[[0,168,179],[2550,191,260]]},
   ball:[[0,"A1"],[300,"A1"],[900,"A2"],[1480,"A2"],[2010,"A4"]],
   steps:[[0,"The offense shifts to the right."],[900,"A2 receives on the wing."],[2010,"A4 catches on the block."],[2600,"The offense remains on this side."]]
