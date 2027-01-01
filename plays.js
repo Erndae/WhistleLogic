@@ -9,6 +9,8 @@
    moves  {player: [[ms, x, y], ...]}  dots glide between their listed points
    ball   [[ms, "A1"] | [ms, x, y], ...] held by a player, or loose at a point
    reach  [[player, target player or "ball", from ms, to ms], ...]  an arm out
+   offMoves {official: [[ms, x, y], ...]}  an official on the move
+   spots  {official: [x, y]}  where they end up, shown once it's answered
    air    {player: [[ms, 0..1], ...]}  how far off the floor (dot grows + shadow)
    steps  [[ms, text], ...]  still frames, captioned in half-speed + step mode
    view   top-left corner of the part of the court shown                      */
@@ -325,6 +327,7 @@ function crewPlay(id, title, details){
     moves[name] = [[0].concat(basePlayers[name])];
   });
   Object.assign(moves, details.moves);
+  Object.keys(moves).forEach(function(name){ if(!moves[name]) delete moves[name]; });   // null = not in this part of the floor
   var play = Object.assign({
     id:id, title:title, crew:3, cat:"play", type:"play", view:[-8,98],
     officials:threePositions, air:{}, refs:[], signal:0,
@@ -385,6 +388,107 @@ crewPlay(5010, "The weak-side drive", {
   freeze:2500, at:[56,245], moves:{A3:[[0,50,189],[1000,50,198],[2500,53,250]],B3:[[0,76,212],[1000,74,217],[2500,73,260]]},
   ball:[[0,"A1"],[300,"A1"],[850,"A3"]],
   steps:[[0,"A3 shows for the pass."],[850,"A3 receives on the left wing."],[1500,"The defender stays between A3 and the lane."],[2500,"The matchup remains on Center’s side."]]
+});
+
+crewPlay(5019, "Quick swing", {
+  set:"Three-person crew. Lead and Trail are on the right. Center is on the left.",
+  q:"The ball goes to A3 on the left, so Lead starts across to rotate. Before Lead gets past the lane, the ball swings right back to A2 on the right wing. What should Lead do?",
+  saw:"The ball is back on the right. Lead is still in the lane area.",
+  opts:["Finish the rotation to the left","Stop under the basket and wait","Back out and go back to the right"], a:2, who:"L",
+  ex:"Lead doesn't have to finish a rotation if the ball is quickly reversed. The rotation isn't complete until Lead passes the far lane line, so Lead backs out to the right. Trail and Center stay where they are.",
+  cover:"Lead decides. Center and Trail read Lead.", ref:"Officials Manual 2.1.30, Rotation",
+  freeze:3000, at:[242,199], spots:{L:[260,370]},
+  offMoves:{L:[[0,260,358],[1100,260,358],[2500,186,358],[3000,182,358]]},
+  moves:{A1:[[0,164,152],[3000,160,156]],A3:[[0,51,206],[1000,46,222],[3000,46,222]],B3:[[0,73,228],[1000,70,238],[3000,76,232]],A5:[[0,89,321],[1400,104,300],[3000,104,304]],B5:[[0,112,302],[1400,126,318],[3000,128,320]],A2:[[0,232,187],[3000,242,199]],B2:[[0,212,209],[2100,200,216],[3000,222,220]]},
+  ball:[[0,"A1"],[400,"A1"],[950,"A3"],[1700,"A3"],[2250,"A1"],[2400,"A1"],[2850,"A2"]],
+  steps:[[0,"A1 has it up top."],[1100,"A3 has it on the left. Lead starts across."],[2250,"The ball comes back to A1. Lead isn't past the lane yet."],[3000,"A2 has it on the right. Lead can back out."]]
+});
+crewPlay(5020, "Trap up top", {
+  view:[-8,-60],
+  set:"Three-person crew. A1 is bringing the ball up on Center's side. Lead is down on the right end line.",
+  officials:{L:[260,370],T:[278,-6],C:[12,168]},
+  q:"A1 crosses half court on the left, and B1 and B2 trap A1 right there. Who takes the trap?",
+  saw:"Two defenders are on A1, just past half court on the left.", a:2, who:"C",
+  ex:"The trap is on Center's side near the division line, so Center moves up higher to take it. That leaves the left side low open, so Lead should start a rotation. If Lead doesn't go, Center drops back to a normal spot when the play allows.",
+  cover:"Center moves up to the trap. Lead looks to rotate.", ref:"Officials Manual 2.1.30, Rotation",
+  freeze:2600, at:[62,48], spots:{C:[14,70]},
+  moves:{A1:[[0,104,-40],[700,92,-14],[1500,66,34],[2600,58,40]],B1:[[0,110,-10],[700,104,16],[1500,74,62],[2600,62,67]],B2:[[0,122,120],[900,116,94],[1700,104,52],[2100,90,42],[2600,84,38]],A2:[[0,212,70],[2600,206,98]],B3:[[0,196,102],[2600,178,112]],A3:[[0,48,176],[2600,52,160]],B5:[[0,74,186],[2600,80,170]],A4:[[0,206,206]],B4:[[0,186,190],[2600,170,178]],A5:[[0,104,224]]},
+  ball:[[0,"A1"]],
+  steps:[[0,"A1 brings it up on the left."],[700,"B1 stays with A1. B2 starts up."],[1700,"B2 gets there. It's a trap."],[2600,"The trap is on Center's side, near half court."]]
+});
+crewPlay(5021, "All the way in", {
+  set:"Three-person crew. Lead and Trail are on the right. A3 has room on the left wing.",
+  q:"A3 drives from the left wing all the way to the basket. B3 stays on A3's hip, and they bump at the rim. Who has this drive?",
+  saw:"A3 and B3 come together at the rim.", a:2, who:"C",
+  ex:"The drive started in Center's area, so Center takes it all the way to the basket. Center steps down with the play to keep the angle instead of handing it to Lead. Lead stays with the players in Lead's area.",
+  cover:"Center, from the wing to the rim.", ref:"Officials Manual 2.1.44, Walk Down",
+  freeze:2700, at:[133,304], spots:{C:[30,262]},
+  moves:{A3:[[0,48,202],[900,48,202],[1700,84,256],[2700,124,310]],B3:[[0,74,214],[900,76,216],[1700,108,246],[2700,143,297]],A5:[[0,206,330],[2700,214,322]],B5:[[0,188,308],[2700,190,312]],A4:[[0,236,262],[2700,238,256]],B4:[[0,212,268],[2700,210,266]]},
+  ball:[[0,"A1"],[250,"A1"],[750,"A3"]],
+  steps:[[0,"A1 looks left."],[900,"A3 has it on the left wing, in Center's area."],[1700,"A3 goes by. B3 is on the hip."],[2700,"They bump at the rim. It's still Center's drive."]]
+});
+crewPlay(5022, "Shot from the right", {
+  set:"Three-person crew. A2 is about to shoot from the right wing, in front of Trail.",
+  q:"A2 shoots from the right and misses long. On the left block, A5 has inside position and B5 pushes from behind. Who has the first look at that push?",
+  saw:"B5 gets the ball on the left block. A5 got moved.", a:2, who:"C",
+  ex:"Center is primarily responsible for weak-side rebounding, and the left block is Center's side. Trail stays with the shooter first. Lead has the players on Lead's side of the lane.",
+  cover:"Center, closing down when the shot goes up.", ref:"Officials Manual 2.1.9, Close Down",
+  freeze:2700, at:[104,305], spots:{C:[34,256]},
+  moves:{A2:[[0,246,192],[2700,244,196]],B2:[[0,224,208],[2700,216,222]],A5:[[0,92,300],[900,104,304],[1700,104,304],[2150,116,326],[2700,118,330]],B5:[[0,76,278],[1100,94,281],[1700,96,281],[2150,106,302],[2700,106,303]],A4:[[0,213,297],[2700,196,304]],B4:[[0,198,318],[2700,176,314]]},
+  ball:[[0,"A1"],[200,"A1"],[600,"A2"],[1000,"A2"],[1700,150,346],[2150,110,300],[2700,"B5"]], air:{A2:[[750,0],[1000,1],[1350,0]],B5:[[1750,0],[2150,.9],[2700,.1]]},
+  reach:[["B5","ball",1900,2600]],
+  steps:[[0,"A1 finds A2 on the right."],[1000,"A2 shoots. A5 and B5 are on the left block."],[1700,"The shot misses long, to the left."],[2150,"B5 pushes A5 off the spot."],[2700,"B5 has the ball on Center's side."]]
+});
+crewPlay(5023, "Going the other way", {
+  set:"Three-person crew. Lead and Trail are on the right. Center is on the left.",
+  q:"B2 steals the pass up top and takes off for the other basket. What does Trail do?",
+  saw:"B2 has the ball and a step on everybody.",
+  opts:["Follow the ball as the new Trail","Get ahead of the play as the new Lead","Cross over as the new Center"], a:1, who:"T",
+  ex:"Trail is the closest to the other end, so Trail gets out ahead and becomes the new Lead. The old Lead comes up behind the play as the new Trail. Center stays Center.",
+  cover:"Trail becomes Lead. Lead becomes Trail. Center stays.", ref:"Officials Manual 2.1.43, Trail Moving to Lead",
+  freeze:2100, at:[196,128],
+  moves:{A1:[[0,128,158],[1200,130,160],[2100,150,140]],B1:[[0,130,188],[1200,132,188],[2100,140,166]],A2:[[0,246,190],[1200,244,186],[2100,222,158]],B2:[[0,218,206],[700,212,198],[1150,192,170],[2100,196,118]]},
+  ball:[[0,"A1"],[700,"A1"],[1150,200,163],[1250,"B2"]],
+  steps:[[0,"A1 looks for A2."],[700,"B2 jumps the passing lane."],[1250,"B2 has it."],[2100,"B2 is off to the other basket."]]
+});
+crewPlay(5024, "Full-court pressure", {
+  view:[-8,-262],
+  set:"Three-person crew. Team B is pressing after a basket. Three players from each team are in the backcourt.",
+  officials:{L:[260,370],T:[262,-236],C:[12,-96]},
+  q:"Team B presses with three defenders, so six players are in the backcourt. Everyone else is past half court. Trail is with the ball. Who helps Trail?",
+  saw:"Six players are still in the backcourt.",
+  opts:["Nobody, Trail has all six","Center","Lead, who runs back from the end line"], a:1, who:"C",
+  ex:"Trail can work the backcourt alone when there are only a few players back there. With more than four, Center helps. Lead stays a little past the deepest offensive player, and only comes back to help sometimes.",
+  cover:"Trail has the ball. Center helps with the other matchups.", ref:"Officials Manual 5.3, Court Coverage",
+  freeze:2800, at:[62,-118],
+  moves:{A1:[[0,168,-206],[900,164,-190],[2800,150,-186]],B1:[[0,162,-172],[900,156,-160],[2000,104,-154],[2800,86,-142]],A2:[[0,54,-170],[900,48,-156],[1500,50,-140],[2800,56,-122]],B2:[[0,74,-142],[900,70,-130],[1500,66,-112],[2800,60,-94]],A3:[[0,232,-130],[2800,222,-104]],B3:[[0,212,-104],[2800,196,-92]],A4:null,B4:null,A5:null,B5:null},
+  ball:[[0,"A1"],[1000,"A1"],[1550,"A2"]],
+  steps:[[0,"Three and three in the backcourt."],[1000,"A1 looks left to A2."],[1550,"A2 catches on Center's side."],[2800,"B1 and B2 close in on A2."]]
+});
+crewPlay(5025, "Halfway across", {
+  set:"Three-person crew. Lead and Trail are on the right. The ball is going to the left.",
+  q:"The ball goes to A3 on the left, and Lead starts to rotate. Lead is halfway across the lane when B5 grabs A5 on the left block. Who has the post?",
+  saw:"B5 has hold of A5. Lead is in the middle of the lane, still moving.", a:0, who:"L",
+  ex:"Lead still has the post while crossing the lane. Rotating doesn't mean taking your eyes off it. Lead works the post on the way over, then Center moves up to Trail and Trail slides down to Center once Lead gets past the far lane line.",
+  cover:"Lead, all the way across.", ref:"Officials Manual 2.1.30, Rotation",
+  freeze:2500, at:[104,312], spots:{L:[40,358],T:[22,145],C:[278,232]},
+  offMoves:{L:[[0,260,358],[900,260,358],[2500,158,358]]},
+  moves:{A3:[[0,51,206],[1000,46,218],[2500,46,220]],B3:[[0,73,228],[1000,68,240],[2500,68,242]],A5:[[0,110,284],[1200,98,302],[2500,94,304]],B5:[[0,132,296],[1200,118,318],[2500,113,322]]},
+  ball:[[0,"A1"],[400,"A1"],[950,"A3"]], reach:[["B5","A5",1700,2500]],
+  steps:[[0,"A1 has it up top."],[950,"A3 has it on the left. Lead starts across."],[1700,"B5 grabs A5 on the left block."],[2500,"Lead is halfway across and still has the post."]]
+});
+crewPlay(5026, "Toes on the line", {
+  view:[-8,-86],
+  set:"Three-person crew. A1 brings the ball up on Trail's side. Lead is down on the right end line.",
+  officials:{L:[260,370],T:[278,-34],C:[12,138]},
+  q:"A1 crosses half court on the right and picks up the dribble. B1 pressures, and A1 steps back onto the division line. Who rules on it?",
+  saw:"A1's foot is back on the division line.", a:1, who:"T",
+  ex:"Trail has the division line and the sideline on Trail's side. A1 had both feet and the ball in the frontcourt, so stepping back on the line is a backcourt violation. Center has the left sideline, and Lead has the end line.",
+  cover:"Trail has the division line.", ref:"Officials Manual 5.3, Court Coverage", refs:["Rule 9-9"],
+  freeze:2800, at:[222,16], signal:25, signalName:"Backcourt violation",
+  moves:{A1:[[0,216,-62],[900,218,-16],[1500,220,40],[2000,222,42],[2800,222,16]],B1:[[0,206,-22],[900,208,26],[1500,214,74],[2000,218,72],[2800,218,46]],A2:[[0,140,40],[2800,128,70]],B2:[[0,150,70],[2800,140,96]],A3:[[0,50,80],[2800,46,104]],B3:[[0,76,96],[2800,74,120]],A4:[[0,232,150],[2800,238,170]],B4:[[0,212,166],[2800,216,188]],A5:[[0,110,176],[2800,106,184]],B5:null},
+  ball:[[0,"A1"]],
+  steps:[[0,"A1 brings it up on the right."],[1500,"A1 is all the way across. Both feet and the ball."],[2000,"A1 picks up the dribble. B1 pressures."],[2800,"A1 steps back onto the division line."]]
 });
 
 /* ---------- drawing ---------- */
@@ -472,7 +576,13 @@ function at(track, t){
 function scene(svg, play, id, withOfficials){
   svg.setAttribute("viewBox", play.view[0]+" "+play.view[1]+" "+W+" "+H);
   court(svg, play.view, id);
-  if(withOfficials) Object.keys(play.officials).forEach(function(k){ drawOfficial(svg, play.officials[k][0], play.officials[k][1], k, play.crew === 2 && k === play.who); });
+  var spots = el("g", {opacity:0}, svg), refs = {};
+  Object.keys(play.spots || {}).forEach(function(k){
+    var g = el("g", {transform:"translate("+play.spots[k][0]+" "+play.spots[k][1]+")"}, spots);
+    el("circle", {r:13, fill:"#fff", "fill-opacity":.88, stroke:"#B8480F", "stroke-width":2.4, "stroke-dasharray":"4 3"}, g);
+    el("text", {y:4, "text-anchor":"middle", "font-size":11, "font-weight":700, fill:"#B8480F", "font-family":"Arial,sans-serif"}, g).textContent = k;
+  });
+  if(withOfficials) Object.keys(play.officials).forEach(function(k){ refs[k] = drawOfficial(svg, play.officials[k][0], play.officials[k][1], k, play.crew === 2 && k === play.who); });
   var ring = el("circle", {r:22, fill:"none", stroke:"#FFE27A", "stroke-width":4, opacity:0}, svg);
   var layer = el("g", {}, svg), tk = {};
   Object.keys(play.moves).sort(function(a, b){ return (play.air[a]?1:0) - (play.air[b]?1:0); }).forEach(function(n){ tk[n] = token(n, layer); });
@@ -503,6 +613,7 @@ function scene(svg, play, id, withOfficials){
         k.b.setAttribute("transform", "translate(0 "+(-6*z)+") scale("+(1+.24*z)+")");
         k.arms.setAttribute("opacity", (play.arms && play.arms.indexOf(n) > -1 && z > .1) ? 1 : 0);
       });
+      Object.keys(play.offMoves || {}).forEach(function(n){ if(refs[n]){ var o = at(play.offMoves[n], t); refs[n].setAttribute("transform", "translate("+o[0].toFixed(1)+" "+o[1].toFixed(1)+")"); } });
       var b = ballAt(t);
       ball.setAttribute("transform", "translate("+b[0].toFixed(1)+" "+b[1].toFixed(1)+")");
       arms.forEach(function(r){
@@ -513,6 +624,7 @@ function scene(svg, play, id, withOfficials){
         r.h.setAttribute("cx", p[0]+ux*e); r.h.setAttribute("cy", y+uy*e);
       });
     },
+    spots:function(on){ spots.setAttribute("opacity", on ? 1 : 0); },
     ring:function(on){ ring.setAttribute("cx", play.at[0]); ring.setAttribute("cy", play.at[1]); ring.setAttribute("opacity", on ? 1 : 0); if(on) svg.insertBefore(ring, ball); },
     count:function(t, on){
       if(!on || !play.count || t < play.count[1]){ count.setAttribute("opacity", 0); return; }
@@ -570,7 +682,7 @@ function mount(host, play, o){
   function caption(s){ if(s) line.textContent = s; }
   function stop(){ cancelAnimationFrame(frame); frame = 0; }
   function run(speed, study){
-    stop(); wake(); t = 0; step = -1; big.hidden = true; root.classList.remove("wp-froze"); sc.ring(false); caption("");
+    stop(); wake(); t = 0; step = -1; big.hidden = true; root.classList.remove("wp-froze"); sc.ring(false); sc.spots(false); caption("");
     tools.hidden = true; opts.classList.add("wp-wait");
     if(!answered) line.textContent = "Watch for the whistle.";
     var last = null, hold = 0;
@@ -595,6 +707,7 @@ function mount(host, play, o){
   }
   function ready(){
     seen = true;
+    sc.spots(answered);
     if(!answered){ line.textContent = play.saw; if(opts.hidden) showOpts(); }
     opts.classList.remove("wp-wait"); showTools();
   }
@@ -602,7 +715,7 @@ function mount(host, play, o){
     stop(); big.hidden = true; step = i; t = play.steps[i][0]; sc.draw(t);
     /* before the call, the still frames carry only the picture: a caption could tip the answer */
     caption(answered ? play.steps[i][1] : "Frame "+(i+1)+" of "+play.steps.length);
-    sc.count(t, answered); sc.ring(answered && i === play.steps.length-1);
+    sc.count(t, answered); sc.ring(answered && i === play.steps.length-1); sc.spots(answered && i === play.steps.length-1);
     if(i === play.steps.length-1) ready(); else { tools.hidden = false; toolStep(); }
   }
   function toolStep(){
@@ -638,10 +751,10 @@ function mount(host, play, o){
     var cites = [play.ref].concat(play.refs).map(function(r){ return o.cite ? o.cite(r) : esc(r); }).join(" &middot; ");
     var sig = play.signal ? '<figure><img src="signal-'+play.signal+'.jpg" alt="Official signal: '+esc(play.signalName)+'" loading="lazy"><figcaption>'+esc(play.signalName)+'</figcaption></figure>' : "";
     rule.innerHTML = '<div class="wp-verdict '+(ok ? "ok" : "no")+'">'+(ok ? "Good call" : "Not this one")+'<span>'+esc(play.opts[play.a])+'</span></div>'
-      + '<div class="wp-why'+(sig ? " has-sig" : "")+'">'+sig+'<p>'+esc(play.ex)+'</p></div>'
+      + '<div class="wp-why'+(sig ? " has-sig" : "")+'">'+sig+'<p>'+esc(play.ex + (play.spots ? " The dashed circles show where the officials go." : ""))+'</p></div>'
       + '<dl><dt>Rule</dt><dd class="cite">'+cites+'</dd><dt>Who has it</dt><dd>'+esc(play.cover)+'</dd></dl>'
       + (o.onNext ? '<button type="button" class="btn-primary wp-next">'+esc(o.nextLabel || "Next play")+'</button>' : "");
-    rule.hidden = false; line.textContent = play.saw; sc.ring(true); showTools();
+    rule.hidden = false; line.textContent = play.saw; sc.ring(true); sc.spots(true); showTools();
     var nx = $(".wp-next"); if(nx) nx.addEventListener("click", o.onNext);
     if(o.onAnswer) o.onAnswer(ok, pick);
     var smooth = reduced() ? "auto" : "smooth";
