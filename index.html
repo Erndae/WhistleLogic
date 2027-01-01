@@ -2288,12 +2288,12 @@ window.whistleIqSaveFile = function(filename, data){
 };
 </script>
 
-<script src="plays.js?v=189"></script>
+<script src="plays.js?v=192"></script>
 <script src="account.js?v=182"></script>
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "191";
+  var APP_VERSION = "192";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -4202,24 +4202,31 @@ window.whistleIqSaveFile = function(filename, data){
     renderWhatsNew();
     updateContinueTraining();
   }
-  // Today's play: a different one each day, running on a loop. It only runs
-  // while it's on screen, so it never drains a phone in the background.
-  var dayIdx = 0, dayShown = false;
-  function renderDayPlay(){
-    var box = document.getElementById("dayPlay"), plays = window.WLPlayer ? crewPlays() : [];
-    box.hidden = !plays.length;
-    if(!plays.length) return;
+  // The play on Home is always one you haven't called right yet: new plays
+  // first, then ones you missed, then the other crew size. Once every play is
+  // right it goes back to a different one each day. It only runs while it's on
+  // screen, so it never drains a phone in the background.
+  var dayPlay = null, dayShown = false;
+  function pickDayPlay(){
+    var size = window.WLCrew.size(), all = window.WL_PLAYS;
+    function left(mine, status){ return all.filter(function(q){ return (q.crew === size) === mine && playStatus(q)[0] === status; }); }
+    var pool = [left(true, ""), left(true, "wrong"), left(false, ""), left(false, "wrong"), crewPlays()].filter(function(l){ return l.length; })[0] || [];
     var d = new Date();
-    dayIdx = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5) % plays.length;
-    var q = plays[dayIdx];
-    document.getElementById("dayPlayName").textContent = q.title;
-    document.getElementById("dayGo").textContent = playStatus(q)[0] === "right" ? "You got it. Watch again" : "Make the call";
+    return pool[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % pool.length];
+  }
+  function renderDayPlay(){
+    dayPlay = window.WLPlayer ? pickDayPlay() : null;
+    document.getElementById("dayPlay").hidden = !dayPlay;
+    if(!dayPlay) return;
+    var st = playStatus(dayPlay)[0];
+    document.getElementById("dayPlayName").textContent = dayPlay.title + (dayPlay.crew === window.WLCrew.size() ? "" : " (" + dayPlay.crew + "-person crew)");
+    document.getElementById("dayGo").textContent = st === "right" ? "All plays right. Watch again" : st === "wrong" ? "Try it again" : "Make the call";
     if(dayShown) startDayPlay();
   }
   function stopDayPlay(){ var s = document.querySelector("#dayCourt svg"); if(s) s.remove(); }
   function startDayPlay(){
     stopDayPlay();
-    var q = crewPlays()[dayIdx]; if(!q) return;
+    var q = dayPlay; if(!q) return;
     var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("aria-hidden", "true"); svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
     document.getElementById("dayCourt").prepend(svg);
@@ -4230,7 +4237,11 @@ window.whistleIqSaveFile = function(filename, data){
     if(dayShown) startDayPlay(); else stopDayPlay();
   }).observe(document.getElementById("dayCourt"));
   else dayShown = true;
-  document.getElementById("dayCourt").addEventListener("click", function(){ showPage("scenarios"); openPlay(dayIdx, true); });
+  document.getElementById("dayCourt").addEventListener("click", function(){
+    var q = dayPlay; if(!q) return;
+    if(q.crew !== window.WLCrew.size()) window.WLCrew.set(q.crew);
+    showPage("scenarios"); openPlay(crewPlays().indexOf(q), true);
+  });
   document.getElementById("homeSignalBtn").addEventListener("click", function(){ goToSignalGame(); });
 
   function goToSignalGame(){

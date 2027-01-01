@@ -472,17 +472,20 @@ function reflectCrew(){
   });
   document.getElementById("crewTestBtn").textContent = "Start " + crewSize + "-person play test";
 }
+function setCrew(size){
+  if(size === crewSize) return;
+  crewSize = size;
+  try { localStorage.setItem("whistleLogicCrew", String(crewSize)); } catch(e) {}
+  reflectCrew();
+  document.dispatchEvent(new Event("crewchange"));
+}
 document.querySelectorAll(".crew-switch").forEach(function(control){
   control.addEventListener("click", function(event){
     var button = event.target.closest("[data-crew]");
-    if(!button || Number(button.dataset.crew) === crewSize) return;
-    crewSize = Number(button.dataset.crew);
-    try { localStorage.setItem("whistleLogicCrew", String(crewSize)); } catch(e) {}
-    reflectCrew();
-    document.dispatchEvent(new Event("crewchange"));
+    if(button) setCrew(Number(button.dataset.crew));
   });
 });
-window.WLCrew = {size:function(){ return crewSize; }};
+window.WLCrew = {size:function(){ return crewSize; }, set:setCrew};
 reflectCrew();
 window.WL_PLAYS = PLAYS;
 // Clip the shared hardwood artwork to the playable area of a training diagram.
