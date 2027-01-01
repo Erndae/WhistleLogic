@@ -2293,7 +2293,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "189";
+  var APP_VERSION = "190";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -8427,7 +8427,6 @@ window.whistleIqSaveFile = function(filename, data){
   var dqYesNoEl = document.getElementById('dqYesNo');
   var dqYesBtn = document.getElementById('dqYesBtn');
   var dqNoBtn = document.getElementById('dqNoBtn');
-  var dqYesText = dqYesBtn.textContent, dqNoText = dqNoBtn.textContent;
 
   var dqScenario = null;
   var dqTargets = null;   // {t:{x,y}, l:{x,y}, c:{x,y}} for the current scenario
@@ -8487,15 +8486,16 @@ window.whistleIqSaveFile = function(filename, data){
     twoPersonSituations.push({type:'placement', mechanics:'2man', partner:{type:s[0], x:spot.x, y:spot.y}, you:you, off:off, def:dqTwoDef(off), cite:'Officials Manual 2.1.6, Boxing-In Principle.',
       prompt:'Your partner is ' + (s[0] === 't' ? 'Trail, set on the ' + lane + ' sideline. You\u2019re Lead.' : 'Lead, set on the ' + lane + ' side of the end line. You\u2019re Trail.') + ' Where do you go to box in the players?'});
   });
-  // Ball Side Mechanic: does Lead stay balanced or cross to the ball?
-  [['right',[[204,300],[252,328],[236,262],[178,246],[72,254]],'yes','Cross. The ball and most of the players have dropped below the free-throw line extended on Trail\u2019s side. Moving over gives Lead a clean look at the post.'],
-   ['left',[[36,338],[76,276],[104,318],[62,236],[216,268]],'yes','Cross. The ball and most of the players are below the free-throw line extended on Trail\u2019s side, so Lead goes to the ball side.'],
-   ['left',[[150,180],[56,234],[244,234],[106,290],[196,290]],'no','Stay. The ball is still above the free-throw line extended, so Lead and Trail stay balanced on opposite sides.'],
-   ['right',[[248,200],[152,188],[60,236],[192,272],[98,312]],'no','Stay. The ball is on Trail\u2019s side, but it hasn\u2019t dropped below the free-throw line extended. Be ready to go if it does.'],
-   ['left',[[204,300],[250,330],[228,252],[98,242],[62,304]],'no','Stay. Lead is already on the ball side with a good look at the post, and Trail is opposite. Crossing would leave the ball behind.']].forEach(function(s){
-    var off = dqTwoFloor(s[1]), spots = OFFICIAL_POSITIONS['2man'][s[0] === 'left' ? 'right' : 'left'];
-    twoPersonSituations.push({type:'rotate', mechanics:'2man', off:off, def:dqTwoDef(off), trail:spots.t, lead:spots.l, answer:s[2], cite:'Officials Manual 2.1.4, Ball Side Mechanic.',
-      prompt:'Trail is on the ' + s[0] + ' sideline and Lead is opposite. Should Lead cross the lane to Trail\u2019s side?', rationale:s[3]});
+  // Ball low in the post or corner. Two-person crews never rotate, so the
+  // answer is the same: opposite sides, either way around.
+  [[[204,300],[252,328],[236,262],[178,246],[72,254]],
+   [[36,338],[76,276],[104,318],[62,236],[216,268]],
+   [[150,180],[56,234],[244,234],[106,290],[196,290]],
+   [[248,200],[152,188],[60,236],[192,272],[98,312]],
+   [[204,300],[250,330],[228,252],[98,242],[62,304]]].forEach(function(spots){
+    var off = dqTwoFloor(spots);
+    twoPersonSituations.push({type:'placement', mechanics:'2man', off:off, def:dqTwoDef(off), cite:'Officials Manual 2.1.6, Boxing-In Principle.',
+      prompt:'Place Lead and Trail to box in this frontcourt set. Lead can work either side of the end line.'});
   });
   // What's happening on the floor, in the same order the situations are added above
   // (the first two bring their own).
@@ -8723,7 +8723,7 @@ window.whistleIqSaveFile = function(filename, data){
       var after = OFFICIAL_POSITIONS['3man'][dqScenario.side];
       ['t','l','c'].forEach(function(type){ dqDrawTarget(type, after[type].x, after[type].y); });
     }
-    var label = dqScenario.mechanics === '2man' ? { yes:'Yes, cross', no:'No, stay' } : { yes:'Yes — rotate', no:'No — stay balanced' };
+    var label = { yes:'Yes — rotate', no:'No — stay balanced' };
     dqResultEl.hidden = false;
     dqResultEl.innerHTML = '<p class="dq-result-score">' + (correct ? 'Correct' : 'Not quite') + '</p>' +
       '<div class="dq-result-row"><span class="dq-result-mark ' + (correct ? 'ok' : 'no') + '">' + (correct ? '✓' : '✗') + '</span>' +
@@ -8760,8 +8760,6 @@ window.whistleIqSaveFile = function(filename, data){
     dqTray.hidden = isRotate;
     dqCheckBtn.hidden = isRotate;
     dqYesNoEl.hidden = !isRotate;
-    dqYesBtn.textContent = scenario.mechanics === '2man' ? 'Yes, cross' : dqYesText;
-    dqNoBtn.textContent = scenario.mechanics === '2man' ? 'No, stay' : dqNoText;
     dqResultEl.hidden = true;
     dqResultEl.innerHTML = '';
     dqRenderCourt();
@@ -8782,7 +8780,7 @@ window.whistleIqSaveFile = function(filename, data){
     var ask = document.createElement('p');
     ask.className = 'dq-ask'; ask.textContent = dqScenario.prompt;
     dqScenarioEl.append(ask);
-    dqScenarioEl.setAttribute('data-mechanics', dqScenario.type === 'floor' ? '3man' : (dqScenario.type === 'rotate' && dqScenario.mechanics !== '2man' ? 'na' : dqScenario.mechanics));
+    dqScenarioEl.setAttribute('data-mechanics', dqScenario.type === 'floor' ? '3man' : (dqScenario.type === 'rotate' ? 'na' : dqScenario.mechanics));
     dqScenarioEl.setAttribute('data-side', dqScenario.side || '');
     dqScenarioEl.setAttribute('data-type', dqScenario.type);
     if(dqScenario.key){ dqScenarioEl.setAttribute('data-key', dqScenario.key); } else { dqScenarioEl.removeAttribute('data-key'); }
