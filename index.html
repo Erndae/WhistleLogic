@@ -1371,6 +1371,7 @@
   .panel.fy-hero{ background:#10181C; }
   .chap-hero{ padding-top:24px !important; } .fy-hero{ padding-top:27px !important; }
   .welcome-card, .confirm-card{ background:var(--stripes) 0 0/100% 9px no-repeat, var(--surface); padding-top:32px; }
+  .dq-scenario b{ display:block; margin-bottom:4px; font:600 1.02rem/1.25 'Oswald',sans-serif; color:var(--accent); } .dq-scenario p{ margin:0; font-weight:400; line-height:1.5; } .dq-scenario .dq-ask{ font-weight:600; } .dq-scenario p + .dq-ask{ margin-top:10px; }
   /* ---------- Home: photo hero, scoreboard, today's play, drill tiles ---------- */
   .courtside-photo{ min-height:clamp(290px,44vw,380px); }
   .courtside-photo::before{ background:linear-gradient(180deg,rgba(12,9,6,.62),rgba(12,9,6,.08) 34%,rgba(12,9,6,.18) 52%,rgba(12,9,6,.9)),url('join-photo.webp') 60% 0/cover; animation:heroIn 7s cubic-bezier(.2,.7,.2,1) both; transform-origin:62% 30%; }
@@ -2292,7 +2293,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "187";
+  var APP_VERSION = "188";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -8255,7 +8256,7 @@ window.whistleIqSaveFile = function(filename, data){
     l:"The official working along and off the end line, either tableside or opposite the table; typically on the opposite side of the court from the Trail in a two-person crew, or on the Trail's same side in a three-person crew.",
     c:"Crew-of-three term. In a three-person crew, the outside official working the off-ball side, positioned roughly between a step below the free-throw line extended and the top of the circle; may work tableside or on the opposite side."
   };
-  var FLOOR_PROMPT = "The play has already settled into a half-court set -- ball, offense, and defense are all shown below, already in place. Read the floor yourself (the side with the ball, and with the most players) to find the strong side. What is the best position for the officials to be in? Place the Trail, Lead, and Center.";
+  var FLOOR_PROMPT = "Find the strong side: the side with the ball and most of the players. Then place Trail, Lead, and Center.";
   /* Every question here shows the court with all 10 players and the ball
      already in place -- no text-only "the ball is on the right side..."
      prompts. Trail's target is the SAME fixed 28-foot-from-baseline spot
@@ -8273,16 +8274,16 @@ window.whistleIqSaveFile = function(filename, data){
      as deep as Center in that situation) and pending the correct mechanics
      before they go back in. See FLOOR_READ_SCENARIOS_PENDING below. */
   var FLOOR_QUIZ_SCENARIOS = [
-    { type:'floor', key:'A', side:'right', cite:'Officials Manual 5.3, Court Coverage.', prompt:FLOOR_PROMPT,
+    { type:'floor', key:'A', side:'right', story:'Team O is in its half-court offense. O1 has the ball above the free-throw line, just right of the key. O3 is on the right wing and O2 is in the right corner. O4 is near the left elbow and O5 is in the left corner.', cite:'Officials Manual 5.3, Court Coverage.', prompt:FLOOR_PROMPT,
       // All five offensive spots (and their defenders) sit inside the
       // three-point line, so this reads as a settled half-court set rather
       // than a play still in transition up the floor.
       off:[{x:200,y:206,ball:true},{x:255,y:330},{x:230,y:270},{x:95,y:225},{x:50,y:320}],
       def:[{x:203,y:228},{x:250,y:312},{x:227,y:292},{x:98,y:247},{x:55,y:300}] },
-    { type:'floor', key:'B', side:'left', cite:'Officials Manual 5.3, Court Coverage.', prompt:FLOOR_PROMPT,
+    { type:'floor', key:'B', side:'left', story:'Team O is in its half-court offense. O1 has the ball above the free-throw line, just left of the key. O3 is on the left wing and O2 is in the left corner. O4 is near the right elbow and O5 is in the right corner.', cite:'Officials Manual 5.3, Court Coverage.', prompt:FLOOR_PROMPT,
       off:[{x:100,y:206,ball:true},{x:45,y:330},{x:70,y:270},{x:205,y:225},{x:250,y:320}],
       def:[{x:97,y:228},{x:50,y:312},{x:73,y:292},{x:202,y:247},{x:245,y:300}] },
-    { type:'floor', key:'E', side:'right', cite:'Officials Manual 5.3, Court Coverage.', prompt:FLOOR_PROMPT,
+    { type:'floor', key:'E', side:'right', story:'Team O has worked the ball down low. O1 has it on the right side, below the free-throw line, with O2 in the right corner. O3 is in the middle of the lane. O4 is on the left wing and O5 is in the left corner.', cite:'Officials Manual 5.3, Court Coverage.', prompt:FLOOR_PROMPT,
       off:[{x:230,y:290,ball:true},{x:255,y:335},{x:165,y:255},{x:70,y:230},{x:50,y:330}],
       def:[{x:227,y:312},{x:250,y:317},{x:168,y:277},{x:73,y:252},{x:55,y:310}] }
   ];
@@ -8415,7 +8416,7 @@ window.whistleIqSaveFile = function(filename, data){
   POSITION_QUIZ_SCENARIOS.forEach(function(s){
     s.id = COURT_QUIZ_IDS[s.key];
     s.cat = 'p4';
-    s.q = s.prompt;
+    s.q = (s.story ? s.story + ' ' : '') + s.prompt;
     s.ref = s.cite;
     s.ex = (s.type === 'rotate') ? s.rationale : FLOOR_GENERIC_EX;
     s.diagramSVG = courtQuizDiagramSVG(s);
@@ -8432,6 +8433,7 @@ window.whistleIqSaveFile = function(filename, data){
   var dqYesNoEl = document.getElementById('dqYesNo');
   var dqYesBtn = document.getElementById('dqYesBtn');
   var dqNoBtn = document.getElementById('dqNoBtn');
+  var dqYesText = dqYesBtn.textContent, dqNoText = dqNoBtn.textContent;
 
   var dqScenario = null;
   var dqTargets = null;   // {t:{x,y}, l:{x,y}, c:{x,y}} for the current scenario
@@ -8439,9 +8441,11 @@ window.whistleIqSaveFile = function(filename, data){
   var dqArmed = null;     // 't' | 'l' | 'c' | null -- which chip is waiting for a tap
   var dqChecked = false;
   var dqLastIdx = -1;
+  var dqDeck = [], dqDeckPool = null;
 
   function dqOfficialTypes(){
     if(dqScenario.type === 'floor') return ['t','l','c']; // Read the Floor is always 3-Man
+    if(dqScenario.partner) return [dqScenario.you]; // the partner is already on the floor
     return dqScenario.mechanics === '3man' ? ['t','l','c'] : ['t','l'];
   }
 
@@ -8456,23 +8460,78 @@ window.whistleIqSaveFile = function(filename, data){
   }
 
   var twoPersonSituations = FLOOR_QUIZ_SCENARIOS.slice(0, 2).map(function(floor){
-    return {type:'placement', mechanics:'2man', side:floor.side, off:floor.off, def:floor.def,
+    return {type:'placement', mechanics:'2man', story:floor.story, off:floor.off, def:floor.def,
       cite:'Officials Manual 4.3, Court Coverage.',
       prompt:'Place Lead and Trail to box in this frontcourt set. Lead can work either side of the end line.'};
   });
+  // Each defender stands a step toward the basket from their player.
+  function dqTwoDef(off){
+    return off.map(function(p){
+      var dx = 150 - p.x, dy = 350 - p.y, d = Math.sqrt(dx*dx + dy*dy) || 1;
+      return {x:Math.round(p.x + dx/d*22), y:Math.round(p.y + dy/d*22)};
+    });
+  }
+  function dqTwoFloor(spots){ // first player has the ball
+    return spots.map(function(s, n){ return n ? {x:s[0], y:s[1]} : {x:s[0], y:s[1], ball:true}; });
+  }
+  // Ball above the free-throw line extended: box it in from either side.
+  [[[150,178],[62,232],[240,232],[112,282],[198,312]],
+   [[246,212],[150,186],[56,244],[196,282],[62,330]],
+   [[54,210],[146,188],[236,246],[104,262],[238,330]],
+   [[190,128],[74,168],[238,236],[104,296],[252,330]]].forEach(function(spots){
+    var off = dqTwoFloor(spots);
+    twoPersonSituations.push({type:'placement', mechanics:'2man', off:off, def:dqTwoDef(off), cite:'Officials Manual 2.1.6, Boxing-In Principle.',
+      prompt:'Place Lead and Trail to box in this frontcourt set. Lead can work either side of the end line.'});
+  });
+  // Your partner is already set, so only one side boxes the players in.
+  [['t','left',[[196,182],[64,240],[242,250],[110,290],[206,318]]],
+   ['t','right',[[110,180],[236,238],[56,252],[196,286],[90,322]]],
+   ['l','left',[[150,182],[52,226],[246,226],[196,270],[108,300]]],
+   ['l','right',[[240,206],[138,184],[58,262],[190,262],[96,322]]]].forEach(function(s){
+    var off = dqTwoFloor(s[2]), you = s[0] === 't' ? 'l' : 't', lane = s[1] === 'left' ? 'left' : 'right';
+    var spot = OFFICIAL_POSITIONS['2man'][(s[0] === 'l') === (lane === 'right') ? 'right' : 'left'][s[0]];
+    twoPersonSituations.push({type:'placement', mechanics:'2man', partner:{type:s[0], x:spot.x, y:spot.y}, you:you, off:off, def:dqTwoDef(off), cite:'Officials Manual 2.1.6, Boxing-In Principle.',
+      prompt:'Your partner is ' + (s[0] === 't' ? 'Trail, set on the ' + lane + ' sideline. You\u2019re Lead.' : 'Lead, set on the ' + lane + ' side of the end line. You\u2019re Trail.') + ' Where do you go to box in the players?'});
+  });
+  // Ball Side Mechanic: does Lead stay balanced or cross to the ball?
+  [['right',[[204,300],[252,328],[236,262],[178,246],[72,254]],'yes','Cross. The ball and most of the players have dropped below the free-throw line extended on Trail\u2019s side. Moving over gives Lead a clean look at the post.'],
+   ['left',[[36,338],[76,276],[104,318],[62,236],[216,268]],'yes','Cross. The ball and most of the players are below the free-throw line extended on Trail\u2019s side, so Lead goes to the ball side.'],
+   ['left',[[150,180],[56,234],[244,234],[106,290],[196,290]],'no','Stay. The ball is still above the free-throw line extended, so Lead and Trail stay balanced on opposite sides.'],
+   ['right',[[248,200],[152,188],[60,236],[192,272],[98,312]],'no','Stay. The ball is on Trail\u2019s side, but it hasn\u2019t dropped below the free-throw line extended. Be ready to go if it does.'],
+   ['left',[[204,300],[250,330],[228,252],[98,242],[62,304]],'no','Stay. Lead is already on the ball side with a good look at the post, and Trail is opposite. Crossing would leave the ball behind.']].forEach(function(s){
+    var off = dqTwoFloor(s[1]), spots = OFFICIAL_POSITIONS['2man'][s[0] === 'left' ? 'right' : 'left'];
+    twoPersonSituations.push({type:'rotate', mechanics:'2man', off:off, def:dqTwoDef(off), trail:spots.t, lead:spots.l, answer:s[2], cite:'Officials Manual 2.1.4, Ball Side Mechanic.',
+      prompt:'Trail is on the ' + s[0] + ' sideline and Lead is opposite. Should Lead cross the lane to Trail\u2019s side?', rationale:s[3]});
+  });
+  // What's happening on the floor, in the same order the situations are added above
+  // (the first two bring their own).
+  ["Team O is starting its half-court offense. O1 has the ball up top, in the middle of the floor. O2 is on the left wing and O3 is on the right wing. O4 is on the left side of the lane and O5 is on the right block.",
+   "O2 just passed from the top to O1 on the right wing. O1 is above the free-throw line with the ball. O3 is on the left wing and O5 is in the left corner. O4 is posting up on the right side of the lane.",
+   "O2 just passed from the top to O1 on the left wing. O1 is above the free-throw line with the ball. O3 is on the right wing and O5 is in the right corner. O4 is posting up on the left side of the lane.",
+   "O1 just brought the ball into the frontcourt and is still well above the three-point line. O2 is trailing the play on the left. O3 is on the right wing and O5 is in the right corner. O4 is already down on the left block.",
+   "Team O is setting up. O1 has the ball just right of the top of the key. O2 is on the left wing and O3 is on the right wing. O4 and O5 are on opposite blocks, battling for position.",
+   "Team O is setting up. O1 has the ball just left of the top of the key. O3 is on the left wing and O2 is on the right wing. O4 is on the right side of the lane and O5 is down low on the left.",
+   "Team O is running its offense. O1 has the ball up top, in the middle of the floor. O2 is on the left wing and O3 is on the right wing. O4 is on the right side of the lane and O5 is on the left block.",
+   "O2 just passed from the top to O1 on the right wing. O1 is above the free-throw line with the ball. O3 is on the left wing and O5 is down low on the left. O4 is on the right side of the lane.",
+   "The ball just went into the post. O1 has it on the right block with a defender behind. O2 is in the right corner, O3 is on the right wing and O4 is near the right elbow. All of them are below the free-throw line. Only O5 is on the left side.",
+   "The ball just got swung down to O1 in the left corner. O3 is on the left block, and O2 and O4 are on the left side, below the free-throw line. Only O5 is on the right side.",
+   "Team O is spread out and moving the ball. O1 has it up top, above the free-throw line. O2 and O3 are on the wings, one on each side. O4 is on the left block and O5 is on the right block.",
+   "O2 just passed from the top to O1 on the right wing. O1 is still above the free-throw line. O4 is posting up on the right side of the lane and wants the ball. O3 is on the left wing and O5 is on the left block.",
+   "The ball just went into the post. O1 has it on the right block. O2 is in the right corner and O3 is on the right wing. O4 is near the left elbow and O5 is down low on the left."].forEach(function(text, n){ twoPersonSituations[n + 2].story = text; });
   document.addEventListener('crewchange', function(){
     if(!diagramQuizViewEl.hidden && !dqOnAnswered) dqNewSituation();
   });
   function dqPickScenario(){
     var pool = window.WLCrew.size() === 2 ? twoPersonSituations : POSITION_QUIZ_SCENARIOS;
-    var idx;
-    if(pool.length === 1){ idx = 0; }
-    else{
-      do{ idx = Math.floor(Math.random() * pool.length); }
-      while(idx === dqLastIdx);
+    // Deal from a shuffled deck, so nothing repeats until they've all come up.
+    if(dqDeckPool !== pool || !dqDeck.length){
+      dqDeck = pool.map(function(s, n){ return n; });
+      for(var i = dqDeck.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = dqDeck[i]; dqDeck[i] = dqDeck[j]; dqDeck[j] = x; }
+      if(dqDeckPool === pool && dqDeck.length > 1 && dqDeck[dqDeck.length-1] === dqLastIdx) dqDeck.unshift(dqDeck.pop());
+      dqDeckPool = pool;
     }
-    dqLastIdx = idx;
-    return pool[idx];
+    dqLastIdx = dqDeck.pop();
+    return pool[dqLastIdx];
   }
 
   function dqDrawMarker(type, x, y, verdict){
@@ -8499,7 +8558,7 @@ window.whistleIqSaveFile = function(filename, data){
     // anchors here, not something the user needs to identify by letter.
     var layer = document.getElementById('dqMarkerLayer');
     var g = makeSvgEl('g', { 'data-dq-fixed':type });
-    window.WLPlayer.drawOfficial(g, x, y, type === 'l' ? 'L' : '');
+    window.WLPlayer.drawOfficial(g, x, y, dqScenario.mechanics === '2man' ? type.toUpperCase() : type === 'l' ? 'L' : '');
     layer.appendChild(g);
   }
 
@@ -8543,9 +8602,10 @@ window.whistleIqSaveFile = function(filename, data){
     if(dqScenario.type === 'rotate'){
       dqDrawFixedMarker('t', dqScenario.trail.x, dqScenario.trail.y);
       dqDrawFixedMarker('l', dqScenario.lead.x, dqScenario.lead.y);
-      dqDrawFixedMarker('c', dqScenario.center.x, dqScenario.center.y);
+      if(dqScenario.center) dqDrawFixedMarker('c', dqScenario.center.x, dqScenario.center.y);
       return;
     }
+    if(dqScenario.partner) dqDrawFixedMarker(dqScenario.partner.type, dqScenario.partner.x, dqScenario.partner.y);
     dqOfficialTypes().forEach(function(type){
       var pos = dqPlacements[type];
       if(pos) dqDrawMarker(type, pos.x, pos.y, null);
@@ -8608,13 +8668,14 @@ window.whistleIqSaveFile = function(filename, data){
   // moves the targets to the side the user picked so a miss is corrected
   // relative to their own partner, not to one fixed side.
   function dqGradeTwoPerson(){
-    var l = dqPlacements.l, t = dqPlacements.t;
+    var mate = dqScenario.partner, l = dqPlacements.l || mate, t = dqPlacements.t || mate;
     var leadSpot = l.y >= 310 && (l.x <= 110 || l.x >= 190);
     var trailSpot = t.y >= 100 && t.y <= 200 && (t.x <= 70 || t.x >= 230);
     var leadRight = l.x > 150, trailRight = t.x > 150;
-    var side = leadSpot || !trailSpot ? leadRight : !trailRight;
+    // A partner who's already set decides the side.
+    var side = mate ? (mate.type === 'l' ? leadRight : !trailRight) : leadSpot || !trailSpot ? leadRight : !trailRight;
     dqTargets = OFFICIAL_POSITIONS['2man'][side ? 'right' : 'left'];
-    return { l:leadSpot, t:trailSpot && trailRight !== side, sameSide:leadSpot && trailSpot && leadRight === trailRight };
+    return { l:leadSpot && leadRight === side, t:trailSpot && trailRight !== side, sameSide:leadSpot && trailSpot && leadRight === trailRight };
   }
 
   function dqCheck(){
@@ -8643,7 +8704,8 @@ window.whistleIqSaveFile = function(filename, data){
     });
     var strongSideNote = '';
     if(dqScenario.mechanics === '2man'){
-      strongSideNote = correctCount === 2 ? '<p>You and your partner are opposite each other, so all ten players are between you. The other side works too, as long as you both switch.</p>' :
+      strongSideNote = dqScenario.partner ? (correctCount ? '<p>You and your partner are opposite each other, so all ten players are between you.</p>' : two.sameSide ? '<p>You\u2019re on the same side as your partner. Take the opposite side so all ten players are between you.</p>' : '<p>Lead works the end line, outside the lane. Trail works near the sideline, above the play. Take the side opposite your partner.</p>') :
+        correctCount === 2 ? '<p>You and your partner are opposite each other, so all ten players are between you. The other side works too, as long as you both switch.</p>' :
         two.sameSide ? '<p>You\u2019re both on the same side. Either side is fine for Lead, but Trail has to take the opposite sideline so all ten players are between you.</p>' :
         '<p>Lead works the end line on either side. Trail works the opposite sideline, above the play, so all ten players are between you.</p>';
     }
@@ -8652,7 +8714,7 @@ window.whistleIqSaveFile = function(filename, data){
       strongSideNote = '<p style="margin:0 0 10px;">Strong side was the <strong>' + sideLabel + '</strong> -- that\'s the side with the ball, and with more of the ten players on it. Trail and Lead work the strong side; Center is opposite, on the weak side.</p>';
     }
     dqResultEl.hidden = false;
-    dqResultEl.innerHTML = '<p class="dq-result-score">' + correctCount + ' of ' + types.length + ' correct</p>' + strongSideNote + rows +
+    dqResultEl.innerHTML = '<p class="dq-result-score">' + (types.length === 1 ? (correctCount ? 'Correct' : 'Not quite') : correctCount + ' of ' + types.length + ' correct') + '</p>' + strongSideNote + rows +
       '<p class="dq-cite">' + dqScenario.cite + '</p>';
     if(dqOnAnswered) dqOnAnswered(correctCount === types.length, {correctCount:correctCount, total:types.length});
   }
@@ -8664,7 +8726,7 @@ window.whistleIqSaveFile = function(filename, data){
     dqYesBtn.disabled = true;
     dqNoBtn.disabled = true;
     var correct = (userAnswer === dqScenario.answer);
-    var label = { yes:'Yes — rotate', no:'No — stay balanced' };
+    var label = dqScenario.mechanics === '2man' ? { yes:'Yes, cross', no:'No, stay' } : { yes:'Yes — rotate', no:'No — stay balanced' };
     dqResultEl.hidden = false;
     dqResultEl.innerHTML = '<p class="dq-result-score">' + (correct ? 'Correct' : 'Not quite') + '</p>' +
       '<div class="dq-result-row"><span class="dq-result-mark ' + (correct ? 'ok' : 'no') + '">' + (correct ? '✓' : '✗') + '</span>' +
@@ -8693,7 +8755,7 @@ window.whistleIqSaveFile = function(filename, data){
       dqTargets = OFFICIAL_POSITIONS[scenario.mechanics][scenario.side];
     }
     dqPlacements = {};
-    dqArmed = null;
+    dqArmed = scenario.you || null; // one official to place: ready to tap
     dqChecked = false;
     dqYesBtn.disabled = false;
     dqNoBtn.disabled = false;
@@ -8701,6 +8763,8 @@ window.whistleIqSaveFile = function(filename, data){
     dqTray.hidden = isRotate;
     dqCheckBtn.hidden = isRotate;
     dqYesNoEl.hidden = !isRotate;
+    dqYesBtn.textContent = scenario.mechanics === '2man' ? 'Yes, cross' : dqYesText;
+    dqNoBtn.textContent = scenario.mechanics === '2man' ? 'No, stay' : dqNoText;
     dqResultEl.hidden = true;
     dqResultEl.innerHTML = '';
     dqRenderCourt();
@@ -8709,11 +8773,19 @@ window.whistleIqSaveFile = function(filename, data){
 
   function dqNewSituation(){
     document.getElementById('crewQuizHelp').textContent = window.WLCrew.size() === 2 ?
-      'Select Lead or Trail, then tap the court to place them.' :
-      'Read the floor to place the crew or decide whether Lead should rotate.';
+      'Blue O players are on offense and gray X players are on defense. The star marks the ball.' :
+      'Blue O players are on offense and gray X players are on defense. The star marks the ball.';
     dqApplyScenario(dqPickScenario());
-    dqScenarioEl.textContent = dqScenario.prompt;
-    dqScenarioEl.setAttribute('data-mechanics', dqScenario.type === 'floor' ? '3man' : (dqScenario.type === 'rotate' ? 'na' : dqScenario.mechanics));
+    dqScenarioEl.replaceChildren();
+    if(dqScenario.story){
+      var head = document.createElement('b'), what = document.createElement('p');
+      head.textContent = 'What\u2019s happening'; what.textContent = dqScenario.story;
+      dqScenarioEl.append(head, what);
+    }
+    var ask = document.createElement('p');
+    ask.className = 'dq-ask'; ask.textContent = dqScenario.prompt;
+    dqScenarioEl.append(ask);
+    dqScenarioEl.setAttribute('data-mechanics', dqScenario.type === 'floor' ? '3man' : (dqScenario.type === 'rotate' && dqScenario.mechanics !== '2man' ? 'na' : dqScenario.mechanics));
     dqScenarioEl.setAttribute('data-side', dqScenario.side || '');
     dqScenarioEl.setAttribute('data-type', dqScenario.type);
     if(dqScenario.key){ dqScenarioEl.setAttribute('data-key', dqScenario.key); } else { dqScenarioEl.removeAttribute('data-key'); }
