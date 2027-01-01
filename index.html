@@ -2292,7 +2292,7 @@ window.whistleIqSaveFile = function(filename, data){
 <script>
 (function(){
   "use strict";
-  var APP_VERSION = "186";
+  var APP_VERSION = "187";
   // Google Form that the footer "Suggestions & Feedback" button opens in a
   // new tab. Update this if the form is ever recreated/replaced.
   var SUGGESTION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScIC_hHhIAWZwijyfZz-9yHR21AY3rPRpav17Jknr-elz1Tpw/viewform";
@@ -8458,7 +8458,7 @@ window.whistleIqSaveFile = function(filename, data){
   var twoPersonSituations = FLOOR_QUIZ_SCENARIOS.slice(0, 2).map(function(floor){
     return {type:'placement', mechanics:'2man', side:floor.side, off:floor.off, def:floor.def,
       cite:'Officials Manual 4.3, Court Coverage.',
-      prompt:'Lead is working the ' + floor.side + ' side of the end line. Place Lead and Trail to box in this frontcourt set.'};
+      prompt:'Place Lead and Trail to box in this frontcourt set. Lead can work either side of the end line.'};
   });
   document.addEventListener('crewchange', function(){
     if(!diagramQuizViewEl.hidden && !dqOnAnswered) dqNewSituation();
@@ -8602,6 +8602,21 @@ window.whistleIqSaveFile = function(filename, data){
     return Math.sqrt(dx*dx + dy*dy);
   }
 
+  // Two-person boxing in: either side is right as long as the partners are
+  // opposite. Lead has to be on the end line outside the lane, Trail near a
+  // sideline around the 28-foot mark. Returns which officials are right, and
+  // moves the targets to the side the user picked so a miss is corrected
+  // relative to their own partner, not to one fixed side.
+  function dqGradeTwoPerson(){
+    var l = dqPlacements.l, t = dqPlacements.t;
+    var leadSpot = l.y >= 310 && (l.x <= 110 || l.x >= 190);
+    var trailSpot = t.y >= 100 && t.y <= 200 && (t.x <= 70 || t.x >= 230);
+    var leadRight = l.x > 150, trailRight = t.x > 150;
+    var side = leadSpot || !trailSpot ? leadRight : !trailRight;
+    dqTargets = OFFICIAL_POSITIONS['2man'][side ? 'right' : 'left'];
+    return { l:leadSpot, t:trailSpot && trailRight !== side, sameSide:leadSpot && trailSpot && leadRight === trailRight };
+  }
+
   function dqCheck(){
     if(dqScenario.type === 'rotate' || dqChecked) return; // answered via Yes/No, not this button; or already checked
     if(!dqAllPlaced()){
@@ -8612,22 +8627,25 @@ window.whistleIqSaveFile = function(filename, data){
     dqChecked = true;
     dqCheckBtn.disabled = true;
     var types = dqOfficialTypes();
+    var two = dqScenario.mechanics === '2man' ? dqGradeTwoPerson() : null;
     var correctCount = 0;
     var rows = '';
     types.forEach(function(type){
       var placed = dqPlacements[type];
       var target = dqTargets[type];
-      var ok = dqDist(placed, target) <= DQ_TOL;
+      var ok = two ? two[type] : dqDist(placed, target) <= DQ_TOL;
       if(ok) correctCount++;
       dqDrawMarker(type, placed.x, placed.y, ok ? 'ok' : 'no');
       if(!ok) dqDrawTarget(type, target.x, target.y);
       rows += '<div class="dq-result-row"><span class="dq-result-mark ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓' : '✗') + '</span>' +
         '<span><strong>' + OFFICIAL_QUIZ_NAME[type] + ':</strong> ' + OFFICIAL_QUIZ_DEF[type] +
-        (ok ? '' : ' <em>(dashed outline shows the correct spot)</em>') + '</span></div>';
+        (ok ? '' : two ? ' <em>(dashed outline shows a good spot)</em>' : ' <em>(dashed outline shows the correct spot)</em>') + '</span></div>';
     });
     var strongSideNote = '';
     if(dqScenario.mechanics === '2man'){
-      strongSideNote = '<p>Lead works the designated end-line side. Trail works the opposite sideline above the play, keeping the players between the two officials.</p>';
+      strongSideNote = correctCount === 2 ? '<p>You and your partner are opposite each other, so all ten players are between you. The other side works too, as long as you both switch.</p>' :
+        two.sameSide ? '<p>You\u2019re both on the same side. Either side is fine for Lead, but Trail has to take the opposite sideline so all ten players are between you.</p>' :
+        '<p>Lead works the end line on either side. Trail works the opposite sideline, above the play, so all ten players are between you.</p>';
     }
     if(dqScenario.type === 'floor'){
       var sideLabel = dqScenario.side === 'right' ? 'Right' : 'Left';
